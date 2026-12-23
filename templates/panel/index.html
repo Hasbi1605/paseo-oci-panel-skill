@@ -1,0 +1,3600 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="panel-token" content="__PANEL_TOKEN__" />
+  <title>OCI Paseo — Control Panel</title>
+  <style>
+    :root {
+      --bg: #09090b;
+      --sidebar: #0e0e11;
+      --surface: #131317;
+      --surface-2: #1a1a20;
+      --surface-hover: #22222a;
+      --well: #0c0c0f;
+      --border: rgba(255, 255, 255, 0.08);
+      --border-strong: rgba(255, 255, 255, 0.14);
+      --text: #f4f4f5;
+      --text-2: #a1a1aa;
+      --text-3: #71717a;
+      --accent: #38bdf8;
+      --accent-soft: rgba(56, 189, 248, 0.12);
+      --accent-border: rgba(56, 189, 248, 0.30);
+      --primary-bg: #f4f4f5;
+      --primary-fg: #09090b;
+      --primary-hover: #ffffff;
+      --ok: #10b981;
+      --ok-fg: #6ee7b7;
+      --ok-bg: rgba(16, 185, 129, 0.10);
+      --ok-border: rgba(16, 185, 129, 0.24);
+      --warn: #f59e0b;
+      --warn-fg: #fcd34d;
+      --warn-bg: rgba(245, 158, 11, 0.10);
+      --warn-border: rgba(245, 158, 11, 0.24);
+      --err: #ef4444;
+      --err-fg: #fca5a5;
+      --err-bg: rgba(239, 68, 68, 0.10);
+      --err-border: rgba(239, 68, 68, 0.26);
+      --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+      --sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", system-ui, sans-serif;
+      --mono: "SF Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
+      font-size: 14px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+    }
+
+    .mono {
+      font-family: var(--mono);
+      font-size: 12px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .num { font-variant-numeric: tabular-nums; }
+
+    code {
+      font-family: var(--mono);
+      font-size: 11.5px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border);
+      padding: 1px 5px;
+      border-radius: 5px;
+      color: var(--text);
+    }
+
+    /* App Shell */
+    .shell {
+      display: grid;
+      grid-template-columns: 260px minmax(0, 1fr);
+      min-height: 100dvh;
+    }
+
+    /* Sidebar */
+    aside.sidebar {
+      background: var(--sidebar);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      position: sticky;
+      top: 0;
+      height: 100dvh;
+      padding: 18px 14px 16px;
+      gap: 20px;
+      overflow-y: auto;
+    }
+
+    .brand-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 4px 6px;
+    }
+
+    .brand-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .brand-mark {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      background: var(--surface-2);
+      border: 1px solid var(--border-strong);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      color: var(--text);
+    }
+
+    .brand-name {
+      font-size: 14px;
+      font-weight: 600;
+      letter-spacing: -0.015em;
+      color: var(--text);
+      line-height: 1.2;
+    }
+
+    .brand-sub {
+      font-size: 11px;
+      color: var(--text-3);
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      margin-top: 2px;
+    }
+
+    .nav-label {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-3);
+      padding: 0 8px;
+      margin-bottom: 6px;
+    }
+
+    nav.tabs {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    nav.tabs button {
+      width: 100%;
+      justify-content: space-between;
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-2);
+      font-size: 13px;
+      font-weight: 500;
+      text-align: left;
+      transition: background-color 140ms ease, color 140ms ease, border-color 140ms ease, transform 140ms var(--ease-out);
+    }
+
+    nav.tabs button .nav-left {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      min-width: 0;
+    }
+
+    nav.tabs button .nav-left svg {
+      width: 15px;
+      height: 15px;
+      flex-shrink: 0;
+      opacity: 0.72;
+    }
+
+    nav.tabs button .nav-count {
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--text-3);
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 1px 7px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    nav.tabs button.active {
+      background: var(--surface-2);
+      border-color: var(--border-strong);
+      color: var(--text);
+    }
+
+    nav.tabs button.active .nav-left svg {
+      opacity: 1;
+      color: var(--accent);
+    }
+
+    nav.tabs button.active .nav-count {
+      color: var(--text);
+      border-color: var(--border-strong);
+    }
+
+    .ext-link-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 11px;
+      border-radius: 10px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      text-decoration: none;
+      transition: background-color 140ms ease, border-color 140ms ease, transform 140ms var(--ease-out);
+    }
+
+    .ext-link-card .ext-title {
+      font-size: 13px;
+      font-weight: 550;
+      display: block;
+      line-height: 1.25;
+    }
+
+    .ext-link-card .ext-sub {
+      font-size: 11px;
+      color: var(--text-3);
+      font-family: var(--mono);
+      display: block;
+      margin-top: 2px;
+    }
+
+    .ext-link-card svg {
+      width: 14px;
+      height: 14px;
+      color: var(--text-3);
+      flex-shrink: 0;
+    }
+
+    /* Telemetry Box */
+    .telemetry {
+      margin-top: auto;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .tele-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-2);
+      letter-spacing: 0.02em;
+    }
+
+    .tele-row { display: flex; flex-direction: column; gap: 4px; }
+
+    .tele-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 8px;
+      font-size: 11.5px;
+      color: var(--text-3);
+    }
+
+    .tele-meta strong {
+      color: var(--text-2);
+      font-weight: 550;
+      font-family: var(--mono);
+      font-size: 11px;
+    }
+
+    .bar-track {
+      height: 4px;
+      background: rgba(255, 255, 255, 0.06);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .bar-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: var(--accent);
+      transition: width 260ms var(--ease-out);
+    }
+
+    .bar-fill.ok { background: var(--ok); }
+    .bar-fill.warn { background: var(--warn); }
+
+    .tele-kv {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11.5px;
+      color: var(--text-3);
+      padding-top: 6px;
+      border-top: 1px solid var(--border);
+    }
+
+    .tele-kv .val {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      color: var(--text-2);
+      font-weight: 500;
+      font-size: 11.5px;
+    }
+
+    /* Main Workspace */
+    .workspace {
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      height: 60px;
+      padding: 0 28px;
+      background: rgba(9, 9, 11, 0.84);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .topbar-left { min-width: 0; }
+
+    .topbar-left h1 {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 600;
+      letter-spacing: -0.015em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .topbar-left p {
+      margin: 1px 0 0;
+      font-size: 12px;
+      color: var(--text-3);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .content {
+      width: 100%;
+      max-width: 1140px;
+      margin: 0 auto;
+      padding: 22px 28px 56px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    /* KPI Strip */
+    .kpi-strip {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .kpi {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 13px 15px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.03);
+      min-width: 0;
+    }
+
+    .kpi-label {
+      font-size: 11.5px;
+      color: var(--text-3);
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .kpi-value {
+      font-size: 20px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      color: var(--text);
+      line-height: 1.25;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .kpi-sub {
+      font-size: 11.5px;
+      color: var(--text-3);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Buttons & Select */
+    button, a.btn {
+      font-family: var(--sans);
+      font-size: 13px;
+      font-weight: 500;
+      line-height: 1;
+      cursor: pointer;
+      border-radius: 8px;
+      padding: 8px 12px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface-2);
+      color: var(--text);
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      white-space: nowrap;
+      user-select: none;
+      transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease, transform 140ms var(--ease-out);
+    }
+
+    button svg, a.btn svg {
+      width: 14px;
+      height: 14px;
+      flex-shrink: 0;
+    }
+
+    button:active:not(:disabled), a.btn:active { transform: scale(0.97); }
+
+    button:focus-visible, a.btn:focus-visible, input:focus-visible, select:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    button:disabled { opacity: 0.48; cursor: not-allowed; }
+
+    button.primary, a.btn.primary {
+      background: var(--primary-bg);
+      border-color: var(--primary-bg);
+      color: var(--primary-fg);
+      font-weight: 560;
+    }
+
+    button.ghost {
+      background: transparent;
+      border-color: var(--border);
+      color: var(--text-2);
+    }
+
+    button.danger {
+      background: var(--err-bg);
+      border-color: var(--err-border);
+      color: var(--err-fg);
+    }
+
+    button.sm, a.btn.sm {
+      padding: 6px 10px;
+      font-size: 12px;
+      border-radius: 7px;
+      gap: 5px;
+    }
+
+    a.btn.mobile-only, .mobile-only { display: none; }
+
+    select.compact {
+      background: var(--well);
+      color: var(--text);
+      border: 1px solid var(--border-strong);
+      border-radius: 7px;
+      padding: 5px 8px;
+      font-family: var(--mono);
+      font-size: 11.5px;
+      cursor: pointer;
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      button:hover:not(:disabled):not([role="tab"]), a.btn:hover {
+        background: var(--surface-hover);
+        border-color: rgba(255, 255, 255, 0.22);
+      }
+      button.primary:hover:not(:disabled), a.btn.primary:hover {
+        background: var(--primary-hover);
+        border-color: var(--primary-hover);
+      }
+      button.ghost:hover:not(:disabled) {
+        background: var(--surface-2);
+        color: var(--text);
+        border-color: var(--border-strong);
+      }
+      button.danger:hover:not(:disabled) {
+        background: rgba(239, 68, 68, 0.18);
+        border-color: rgba(239, 68, 68, 0.45);
+      }
+      nav.tabs button:hover:not(.active) {
+        background: rgba(255, 255, 255, 0.04);
+        color: var(--text);
+      }
+      .ext-link-card:hover {
+        background: var(--surface-2);
+        border-color: var(--border-strong);
+      }
+      tbody tr:hover td {
+        background: rgba(255, 255, 255, 0.02);
+      }
+    }
+
+    /* Dots & Badges */
+    .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--text-3);
+      display: inline-block;
+      flex-shrink: 0;
+    }
+    .dot.ok { background: var(--ok); }
+    .dot.warn { background: var(--warn); }
+    .dot.err { background: var(--err); }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      height: 22px;
+      padding: 0 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 550;
+      letter-spacing: 0.01em;
+      white-space: nowrap;
+      flex-shrink: 0;
+      border: 1px solid var(--border-strong);
+      background: var(--surface-2);
+      color: var(--text-2);
+    }
+
+    .badge.ok { color: var(--ok-fg); background: var(--ok-bg); border-color: var(--ok-border); }
+    .badge.warn { color: var(--warn-fg); background: var(--warn-bg); border-color: var(--warn-border); }
+    .badge.err { color: var(--err-fg); background: var(--err-bg); border-color: var(--err-border); }
+    .badge.accent { color: #7dd3fc; background: var(--accent-soft); border-color: var(--accent-border); }
+
+    /* Tabs */
+    section.tab { display: none; }
+    section.tab.active {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    /* Cards & Grids */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.03);
+    }
+
+    .card-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .card-title-group { min-width: 0; }
+
+    .card h2 {
+      margin: 0;
+      font-size: 14.5px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      color: var(--text);
+      line-height: 1.3;
+    }
+
+    .card-sub {
+      margin-top: 3px;
+      font-size: 12.5px;
+      color: var(--text-2);
+      line-height: 1.45;
+    }
+
+    .auth-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+      align-items: stretch;
+    }
+
+    .auth-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      height: 100%;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.03);
+    }
+
+    .auth-card-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .auth-identity {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .tool-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      background: var(--surface-2);
+      border: 1px solid var(--border-strong);
+      display: grid;
+      place-items: center;
+      color: var(--text);
+      flex-shrink: 0;
+    }
+
+    .tool-icon svg { width: 16px; height: 16px; }
+
+    .auth-title {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text);
+      line-height: 1.25;
+      margin: 0;
+    }
+
+    .auth-cmd {
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--text-3);
+      margin-top: 2px;
+    }
+
+    .auth-desc {
+      margin: 0;
+      font-size: 12.5px;
+      color: var(--text-2);
+      line-height: 1.48;
+      min-height: 37px;
+    }
+
+    .status-well {
+      background: var(--well);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-height: 54px;
+      justify-content: center;
+    }
+
+    .status-well-label {
+      font-size: 10.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-3);
+      font-weight: 600;
+    }
+
+    .status-well-val {
+      font-size: 12.5px;
+      color: var(--text);
+      word-break: break-word;
+    }
+
+    .status-well-val.muted { color: var(--text-3); }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .profiles {
+      margin-top: auto;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .profiles-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11.5px;
+      font-weight: 550;
+      color: var(--text-3);
+    }
+
+    .profile-form {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+
+    input[type="text"], input[type="search"], input[type="url"] {
+      background: var(--well);
+      color: var(--text);
+      border: 1px solid var(--border-strong);
+      border-radius: 7px;
+      padding: 7px 10px;
+      font-family: var(--sans);
+      font-size: 12.5px;
+      line-height: 1.3;
+      min-width: 0;
+      flex: 1;
+      transition: border-color 140ms ease;
+    }
+
+    input::placeholder { color: var(--text-3); }
+
+    .prof-list { display: flex; flex-direction: column; gap: 6px; }
+    .prof-empty { font-size: 12px; color: var(--text-3); padding: 4px 0 0; }
+
+    .prof-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 7px 9px;
+      border-radius: 8px;
+      background: var(--well);
+      border: 1px solid var(--border);
+      font-size: 12px;
+    }
+
+    .quota-box {
+      background: var(--well);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 11px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .quota-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 10.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-3);
+      font-weight: 600;
+    }
+
+    .quota-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px 10px;
+    }
+
+    .quota-item {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-width: 0;
+    }
+
+    .quota-meta {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: 11px;
+      color: var(--text-2);
+    }
+
+    .quota-meta span {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .quota-meta strong {
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--text);
+      flex-shrink: 0;
+    }
+
+    .bar-fill.err { background: var(--err); }
+
+    .prof-note {
+      font-size: 11px;
+      color: var(--text-3);
+      line-height: 1.4;
+    }
+
+    .prof-item-name {
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      color: var(--text);
+      font-weight: 500;
+    }
+
+    .info-strip {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .info-strip-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .info-strip-text { min-width: 0; }
+    .info-strip-text strong { display: block; font-size: 13px; font-weight: 600; color: var(--text); }
+    .info-strip-text span { display: block; font-size: 12px; color: var(--text-2); margin-top: 2px; }
+
+    /* Sub-bar inside cards (e.g. Auto-Audit schedule bar) */
+    .sub-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+
+    .sub-bar-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      font-size: 12.5px;
+      color: var(--text-2);
+    }
+
+    /* Audit Stat Chips */
+    .stat-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .stat-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px;
+      border-radius: 8px;
+      background: var(--well);
+      border: 1px solid var(--border);
+      font-size: 12px;
+      color: var(--text-2);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .stat-pill strong { color: var(--text); font-family: var(--mono); font-weight: 600; }
+
+    /* Smoke Test Grid */
+    .smoke-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .smoke-tile {
+      background: var(--well);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 11px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .smoke-tile-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .smoke-tile-title {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .smoke-tile-detail {
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--text-3);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    /* Tailscale URL rows */
+    .ts-urls {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .ts-url-tile {
+      background: var(--well);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .ts-url-info { min-width: 0; }
+    .ts-url-label { font-size: 11px; color: var(--text-3); font-weight: 550; }
+    .ts-url-val {
+      font-family: var(--mono);
+      font-size: 11.5px;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      display: block;
+      margin-top: 2px;
+    }
+
+    /* Tables */
+    .table-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .search-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+      width: 260px;
+      max-width: 100%;
+    }
+
+    .search-wrap svg {
+      position: absolute;
+      left: 10px;
+      width: 14px;
+      height: 14px;
+      color: var(--text-3);
+      pointer-events: none;
+    }
+
+    .search-wrap input { padding-left: 31px; }
+
+    .table-scroll {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      background: var(--well);
+    }
+
+    .table-scroll:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+
+    th, td {
+      text-align: left;
+      padding: 10px 13px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: middle;
+    }
+
+    tr:last-child td { border-bottom: none; }
+
+    th {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-3);
+      background: rgba(255, 255, 255, 0.02);
+      white-space: nowrap;
+    }
+
+    th.right, td.right { text-align: right; }
+
+    td .cell-main { color: var(--text); font-weight: 500; display: block; }
+    td .cell-sub { color: var(--text-3); font-family: var(--mono); font-size: 11px; display: block; margin-top: 2px; }
+
+    .two-col {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+      align-items: start;
+    }
+
+    /* Job & Service Log Drawers */
+    .logbox {
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 12px;
+      padding: 14px 16px;
+      display: none;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .logbox.open { display: flex; }
+
+    .logbox-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .logbox pre {
+      margin: 0;
+      background: var(--well);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px;
+      font-family: var(--mono);
+      font-size: 11.5px;
+      line-height: 1.5;
+      color: #d4d4d8;
+      max-height: 300px;
+      overflow: auto;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(4, 4, 6, 0.78);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 180ms var(--ease-out);
+    }
+
+    .modal-backdrop.open { opacity: 1; pointer-events: auto; }
+
+    .modal {
+      width: 100%;
+      max-width: 640px;
+      max-height: calc(100dvh - 32px);
+      overflow-y: auto;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 14px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.65);
+      transform: scale(0.96);
+      transition: transform 180ms var(--ease-out);
+    }
+
+    .modal-backdrop.open .modal { transform: scale(1); }
+
+    .oauth-links { display: flex; flex-direction: column; gap: 8px; }
+
+    .oauth-link-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 12px;
+      border-radius: 9px;
+      background: var(--accent-soft);
+      border: 1px solid var(--accent-border);
+      color: #e0f2fe;
+      text-decoration: none;
+      font-size: 12.5px;
+      transition: background-color 140ms ease, transform 140ms var(--ease-out);
+    }
+
+    .oauth-link-card .oauth-url {
+      font-family: var(--mono);
+      font-size: 11.5px;
+      color: #bae6fd;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      min-width: 0;
+    }
+
+    .oauth-link-card .oauth-cta {
+      font-weight: 600;
+      white-space: nowrap;
+      flex-shrink: 0;
+      color: #ffffff;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .device-code-wrap {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: var(--well);
+      border: 1px dashed var(--accent-border);
+      border-radius: 10px;
+      padding: 12px 14px;
+    }
+
+    .device-code-val {
+      font-family: var(--mono);
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      color: var(--text);
+    }
+
+    .modal-pre {
+      margin: 0;
+      background: var(--well);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 11px 12px;
+      font-family: var(--mono);
+      font-size: 11.5px;
+      line-height: 1.5;
+      color: var(--text-2);
+      max-height: 185px;
+      overflow: auto;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      right: 20px;
+      bottom: 20px;
+      max-width: calc(100vw - 40px);
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border-strong);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 500;
+      z-index: 60;
+      opacity: 0;
+      transform: translateY(10px);
+      pointer-events: none;
+      transition: opacity 200ms var(--ease-out), transform 200ms var(--ease-out);
+    }
+
+    .toast.open { opacity: 1; transform: translateY(0); }
+
+    .skeleton {
+      height: 14px;
+      border-radius: 5px;
+      background: linear-gradient(90deg, rgba(255,255,255,0.04) 25%, rgba(255,255,255,0.08) 50%, rgba(255,255,255,0.04) 75%);
+      background-size: 200% 100%;
+      animation: shimmer 1.2s linear infinite;
+    }
+
+    @keyframes shimmer {
+      from { background-position: 200% 0; }
+      to { background-position: -200% 0; }
+    }
+
+    .spin { animation: spin 700ms linear infinite; }
+    @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+
+    /* Responsive Breakpoints */
+    @media (max-width: 1140px) {
+      .auth-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .two-col { grid-template-columns: minmax(0, 1fr); }
+      .smoke-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .ts-urls { grid-template-columns: minmax(0, 1fr); }
+    }
+
+    @media (max-width: 900px) {
+      .shell { grid-template-columns: minmax(0, 1fr); }
+      aside.sidebar {
+        position: static;
+        height: auto;
+        border-right: none;
+        border-bottom: 1px solid var(--border);
+        padding: 12px 14px;
+        gap: 12px;
+      }
+      .nav-label, .ext-section, .telemetry { display: none; }
+      nav.tabs {
+        flex-direction: row;
+        overflow-x: auto;
+        gap: 6px;
+        padding-bottom: 2px;
+        -webkit-overflow-scrolling: touch;
+      }
+      nav.tabs button { width: auto; flex-shrink: 0; padding: 7px 11px; }
+      a.btn.mobile-only, .mobile-only { display: inline-flex; }
+      .topbar { padding: 0 14px; height: 56px; }
+      .topbar-left p { display: none; }
+      .content { padding: 16px 14px 44px; gap: 14px; }
+      .kpi-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+      .auth-grid { grid-template-columns: minmax(0, 1fr); }
+    }
+
+    @media (max-width: 520px) {
+      .card-head { flex-direction: column; align-items: stretch; }
+      .topbar-actions button span.btn-label { display: none; }
+      .search-wrap { width: 100%; }
+      .info-strip { padding: 14px; }
+      .smoke-grid { grid-template-columns: minmax(0, 1fr); }
+    }
+
+    .auth-card { height: auto; align-self: start; }
+    .auth-card-top, .quota-head, .table-toolbar, .sub-bar { flex-wrap: wrap; }
+    .auth-card, .prof-note, .card, .info-strip { overflow-wrap: anywhere; }
+    .auth-card .prof-item { flex-wrap: wrap; }
+    .auth-card .prof-item-name { flex: 1 1 125px; }
+    .auth-card .prof-item .btn-row { margin-left: auto; flex-wrap: wrap !important; }
+    .auth-card .prof-item:focus-within .prof-item-name { white-space: normal; }
+    @media (max-width: 600px), (min-width: 901px) and (max-width: 1100px) {
+      .auth-card, .card { padding: 14px; }
+      .quota-grid { grid-template-columns: minmax(0, 1fr); }
+      .profiles .prof-item-name { flex-basis: 100%; white-space: normal; }
+      .auth-card .prof-item .btn-row { margin-left: 0; }
+      .btn-row button, button.sm, a.btn.sm, select.sm { min-height: 36px; }
+      .card-head, .info-strip { flex-wrap: wrap; }
+      .toast { max-width: calc(100vw - 32px); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+<div class="shell">
+  <aside class="sidebar" aria-label="Navigasi utama">
+    <div class="brand-row">
+      <div class="brand-left">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="2" y="3" width="20" height="7" rx="2"></rect>
+            <rect x="2" y="14" width="20" height="7" rx="2"></rect>
+            <circle cx="6.5" cy="6.5" r="1" fill="currentColor" stroke="none"></circle>
+            <circle cx="6.5" cy="17.5" r="1" fill="currentColor" stroke="none"></circle>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-name">OCI Paseo</div>
+          <div class="brand-sub"><span class="dot" id="dot-host"></span><span id="chip-host">paseo</span></div>
+        </div>
+      </div>
+      <span class="badge accent" id="chip-mode">Loopback</span>
+    </div>
+
+    <div>
+      <div class="nav-label">Menu</div>
+      <nav class="tabs" role="tablist" aria-label="Bagian Control Panel">
+        <button class="active" data-tab="auth" role="tab" aria-selected="true">
+          <span class="nav-left">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M15 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0Z"/><path d="M3 20a7 7 0 0 1 14 0"/><path d="M17 11l2 2 4-4"/></svg>
+            <span>Akun &amp; Login CLI</span>
+          </span>
+          <span class="nav-count" id="nav-count-auth">0/3</span>
+        </button>
+        <button data-tab="router9" role="tab" aria-selected="false">
+          <span class="nav-left">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 2 7l10 5 10-5-10-5Z"/><path d="m2 17 10 5 10-5"/><path d="m2 12 10 5 10-5"/></svg>
+            <span>9Router &amp; Meta Keys</span>
+          </span>
+          <span class="nav-count" id="nav-count-r9">—</span>
+        </button>
+        <button data-tab="updates" role="tab" aria-selected="false">
+          <span class="nav-left">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            <span>Update CLI Tools</span>
+          </span>
+          <span class="nav-count" id="nav-count-updates">7</span>
+        </button>
+        <button data-tab="services" role="tab" aria-selected="false">
+          <span class="nav-left">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+            <span>Layanan &amp; Paseo</span>
+          </span>
+          <span class="nav-count" id="nav-count-services">—</span>
+        </button>
+      </nav>
+    </div>
+
+    <div class="ext-section">
+      <div class="nav-label">Akses Cepat</div>
+      <a class="ext-link-card" id="link-r9-sidebar" href="http://127.0.0.1:20129/dashboard" target="_blank" rel="noopener">
+        <div>
+          <span class="ext-title">9Router Dashboard</span>
+          <span class="ext-sub" id="sidebar-r9-sub">127.0.0.1:20129</span>
+        </div>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+      </a>
+    </div>
+
+    <div class="telemetry" aria-label="Telemetri server OCI">
+      <div class="tele-head">
+        <span>Server OCI</span>
+        <span class="mono" id="tele-updated">—</span>
+      </div>
+      <div class="tele-row">
+        <div class="tele-meta"><span>Disk</span><strong id="tele-disk">—</strong></div>
+        <div class="bar-track"><div class="bar-fill" id="bar-disk"></div></div>
+      </div>
+      <div class="tele-row">
+        <div class="tele-meta"><span>RAM Siap</span><strong id="tele-ram">—</strong></div>
+        <div class="bar-track"><div class="bar-fill ok" id="bar-ram"></div></div>
+      </div>
+      <div class="tele-kv">
+        <span>WARP Proxy</span>
+        <span class="val"><span class="dot" id="dot-warp"></span><span id="chip-warp">—</span></span>
+      </div>
+      <div class="tele-kv">
+        <span>Tailscale</span>
+        <span class="val"><span class="dot" id="dot-ts"></span><span id="chip-ts">—</span></span>
+      </div>
+    </div>
+  </aside>
+
+  <div class="workspace">
+    <header class="topbar">
+      <div class="topbar-left">
+        <h1 id="page-title">Akun &amp; Login CLI</h1>
+        <p id="page-desc">Kelola sesi login Antigravity CLI, Claude Code, Codex Native, dan Kiro beserta profil akun tersimpan.</p>
+      </div>
+      <div class="topbar-actions">
+        <a class="btn sm mobile-only" id="link-r9-mobile" href="http://127.0.0.1:20129/dashboard" target="_blank" rel="noopener">9Router</a>
+        <button class="ghost sm" id="btn-reload-paseo" title="Reload konfigurasi Paseo Daemon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
+          <span class="btn-label">Reload Paseo</span>
+        </button>
+        <button class="sm" id="btn-refresh" title="Muat ulang status server">
+          <svg id="icon-refresh" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg>
+          <span class="btn-label">Refresh</span>
+        </button>
+      </div>
+    </header>
+
+    <main class="content">
+      <div class="kpi-strip" aria-label="Ringkasan status">
+        <div class="kpi">
+          <div class="kpi-label"><span>Layanan OCI</span><span class="dot" id="kpi-dot-svc"></span></div>
+          <div class="kpi-value" id="kpi-svc">—</div>
+          <div class="kpi-sub" id="kpi-svc-sub">Memuat unit systemd...</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label"><span>Meta Key Pool</span><span class="dot ok"></span></div>
+          <div class="kpi-value" id="kpi-meta">—</div>
+          <div class="kpi-sub" id="kpi-meta-sub">9Router Muse Spark / Wonder</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label"><span>CLI Terlogin</span><span class="dot" id="kpi-dot-auth"></span></div>
+          <div class="kpi-value" id="kpi-auth">—</div>
+          <div class="kpi-sub" id="kpi-auth-sub">AGY · Claude · Codex · Kiro</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label"><span>Egress WARP</span><span class="dot" id="kpi-dot-warp"></span></div>
+          <div class="kpi-value" id="kpi-warp">—</div>
+          <div class="kpi-sub" id="kpi-warp-sub">Disk &amp; RAM OCI</div>
+        </div>
+      </div>
+
+      <!-- TAB 1: AUTH -->
+      <section id="tab-auth" class="tab active" role="tabpanel">
+        <div class="auth-grid" id="auth-grid"></div>
+
+        <div class="card" id="github-card">
+          <div class="card-head">
+            <div class="auth-identity">
+              <div class="tool-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 19c-4.3 1.4-4.3-2.5-6-3m12 5v-3.5c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.2 4.2 0 0 0-.1-3.2s-1.1-.3-3.5 1.3a12.3 12.3 0 0 0-6.2 0C6.5 2.8 5.4 3.1 5.4 3.1a4.2 4.2 0 0 0-.1 3.2A4.6 4.6 0 0 0 4 9.5c0 4.6 2.7 5.7 5.5 6-.6.6-.6 1.2-.5 2V21"/></svg>
+              </div>
+              <div class="card-title-group">
+                <div class="btn-row" style="gap:8px;">
+                  <h2>GitHub CLI &amp; Git SSH (OCI)</h2>
+                  <span class="badge" id="gh-badge">—</span>
+                  <span class="badge" id="gh-ssh-badge">—</span>
+                </div>
+                <div class="card-sub" id="gh-desc">Autentikasi <code>gh</code> CLI dan SSH key khusus VM <code>paseo-oci</code> agar <code>git pull/push</code> &amp; <code>gh</code> berjalan mulus di semua repositori kerja.</div>
+              </div>
+            </div>
+            <div class="btn-row" id="gh-actions"></div>
+          </div>
+          <div class="ts-urls" id="gh-meta-grid"></div>
+        </div>
+
+        <div class="card" id="aws-card">
+          <div class="card-head">
+            <div class="auth-identity">
+              <div class="tool-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/></svg>
+              </div>
+              <div class="card-title-group">
+                <div class="btn-row" style="gap:8px;">
+                  <h2>AWS CLI (aws login --remote)</h2>
+                  <span class="badge" id="aws-badge">—</span>
+                </div>
+                <div class="card-sub" id="aws-desc">Login sementara AWS Console untuk profil <code>default</code> di OCI (tanpa callback port lokal). Untuk tugas rutin, gunakan <code>~/.aws-credentials</code> (IAM operator).</div>
+              </div>
+            </div>
+            <div class="btn-row" id="aws-actions"></div>
+          </div>
+          <div class="ts-urls" id="aws-meta-grid"></div>
+        </div>
+
+        <div class="info-strip">
+          <div class="info-strip-left">
+            <div class="tool-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 2 7l10 5 10-5-10-5Z"/><path d="m2 17 10 5 10-5"/><path d="m2 12 10 5 10-5"/></svg>
+            </div>
+            <div class="info-strip-text">
+              <strong>Multi-akun Codex, Claude, Meta, &amp; Provider 9Router</strong>
+              <span>Penambahan akun OAuth/API key untuk jalur <code>codex-9router</code> dan OpenCode dikelola langsung di Dashboard 9Router.</span>
+            </div>
+          </div>
+          <a class="btn sm" id="link-r9-auth" href="http://127.0.0.1:20129/dashboard/providers" target="_blank" rel="noopener">
+            Buka 9Router Providers
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="7" y1="17" x2="17" y2="7"/><polyline points="7 7 17 7 17 17"/></svg>
+          </a>
+        </div>
+      </section>
+
+      <!-- TAB 2: 9ROUTER & META KEYS -->
+      <section id="tab-router9" class="tab" role="tabpanel">
+        <div class="card">
+          <div class="card-head">
+            <div class="card-title-group">
+              <h2>Audit Pool Key Meta (Muse Spark &amp; Wonder)</h2>
+              <div class="card-sub" id="meta-audit-summary">Memuat riwayat audit key Meta...</div>
+              <div class="stat-pills" id="meta-audit-pills"></div>
+            </div>
+            <div class="btn-row">
+              <button class="sm" id="btn-meta-dry">Audit Saja</button>
+              <button class="primary sm" id="btn-meta-prune">Audit &amp; Matikan Key Mati</button>
+              <a class="btn sm" id="link-r9-providers" href="http://127.0.0.1:20129/dashboard/providers" target="_blank" rel="noopener">Tambah di 9Router UI</a>
+            </div>
+          </div>
+          <div class="sub-bar">
+            <div class="sub-bar-left">
+              <span class="badge" id="meta-sched-badge">—</span>
+              <span id="meta-sched-text">Memuat jadwal auto-audit...</span>
+            </div>
+            <button class="sm" id="btn-meta-schedule" disabled>Ubah Jadwal</button>
+          </div>
+        </div>
+
+        <div class="two-col">
+          <div class="card">
+            <div class="card-head">
+              <div class="card-title-group">
+                <h2>OAuth Callback Helper (:20128 → OCI)</h2>
+                <div class="card-sub">Jika login OAuth di 9Router OCI ter-redirect ke <code>http://localhost:20128/...</code>, tempel URL-nya di sini untuk diteruskan langsung ke 9Router OCI.</div>
+              </div>
+            </div>
+            <div class="profile-form">
+              <input type="url" id="r9-callback-input" placeholder="http://localhost:20128/callback?code=..." autocomplete="off" aria-label="URL Callback OAuth 9Router" />
+              <button class="primary sm" id="btn-r9-callback">Teruskan</button>
+            </div>
+            <div class="status-well" id="r9-callback-result" style="display:none;">
+              <div class="status-well-label">Hasil Penerusan Callback</div>
+              <div class="status-well-val mono" id="r9-callback-result-text"></div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <div class="card-title-group">
+                <h2>Backup &amp; Restore DB 9Router</h2>
+                <div class="card-sub">Backup online SQLite tanpa downtime (tervalidasi <code>PRAGMA quick_check</code>).</div>
+              </div>
+              <button class="primary sm" id="btn-r9-backup">Backup Sekarang</button>
+            </div>
+            <div class="prof-list" id="r9-backups-list">
+              <div class="prof-empty">Memuat daftar backup...</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="table-toolbar">
+            <div class="card-title-group">
+              <h2>Koneksi Provider 9Router OCI</h2>
+              <div class="card-sub" id="r9-provider-count">Daftar seluruh provider aktif dan nonaktif pada database 9Router OCI.</div>
+            </div>
+            <div class="search-wrap">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+              <input type="search" id="r9-search" placeholder="Cari provider atau prefix..." aria-label="Cari provider 9Router" />
+            </div>
+          </div>
+          <div class="table-scroll" role="region" aria-label="Koneksi provider 9Router" tabindex="0">
+            <table>
+              <thead>
+                <tr>
+                  <th>Provider</th>
+                  <th>Prefix</th>
+                  <th>Tipe Auth</th>
+                  <th class="right">Aktif</th>
+                  <th class="right">Nonaktif</th>
+                </tr>
+              </thead>
+              <tbody id="r9-providers-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 3: UPDATES & ROLLBACK -->
+      <section id="tab-updates" class="tab" role="tabpanel">
+        <div class="card">
+          <div class="card-head">
+            <div class="card-title-group">
+              <h2>Versi CLI, Update 1-Klik, &amp; Rollback</h2>
+              <div class="card-sub">Switch atomik via symlink di OCI. Antigravity tetap <strong>CLI-only</strong> (<code>agy update</code>, tanpa AG Desktop).</div>
+            </div>
+            <div class="btn-row">
+              <button class="sm" id="btn-check-updates">Cek Semua Update</button>
+              <button class="primary sm" id="btn-update-all">Update Semua</button>
+            </div>
+          </div>
+          <div class="table-scroll" role="region" aria-label="Versi CLI" tabindex="0">
+            <table>
+              <thead>
+                <tr>
+                  <th>Tool</th>
+                  <th>Terpasang</th>
+                  <th>Terbaru</th>
+                  <th>Status</th>
+                  <th>Rollback</th>
+                  <th class="right">Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="updates-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 4: SERVICES, LOGS, SMOKE TEST & TAILSCALE -->
+      <section id="tab-services" class="tab" role="tabpanel">
+        <div class="card">
+          <div class="card-head">
+            <div class="card-title-group">
+              <h2>Smoke Test AI &amp; Gateway</h2>
+              <div class="card-sub" id="smoke-summary">Uji cepat jalur Muse Spark, Muse Wonder, Codex 9Router, dan gateway lokal langsung dari OCI.</div>
+            </div>
+            <button class="primary sm" id="btn-smoke-run">Jalankan Smoke Test</button>
+          </div>
+          <div class="smoke-grid" id="smoke-grid">
+            <div class="smoke-tile"><div class="smoke-tile-top"><span class="smoke-tile-title">Gateway &amp; WARP Lokal</span><span class="badge">Siap</span></div><div class="smoke-tile-detail">Klik Jalankan Smoke Test</div></div>
+            <div class="smoke-tile"><div class="smoke-tile-top"><span class="smoke-tile-title">Muse Spark 1.3</span><span class="badge">Siap</span></div><div class="smoke-tile-detail">127.0.0.1:8084/v1/chat/completions</div></div>
+            <div class="smoke-tile"><div class="smoke-tile-top"><span class="smoke-tile-title">Muse Wonder 1.0</span><span class="badge">Siap</span></div><div class="smoke-tile-detail">127.0.0.1:8084/v1/chat/completions</div></div>
+            <div class="smoke-tile"><div class="smoke-tile-top"><span class="smoke-tile-title">Codex 9Router (Sol)</span><span class="badge">Siap</span></div><div class="smoke-tile-detail">127.0.0.1:20128/v1/responses</div></div>
+          </div>
+        </div>
+
+        <div class="two-col">
+          <div class="card">
+            <div class="card-head">
+              <div class="card-title-group">
+                <h2>Layanan Systemd OCI</h2>
+                <div class="card-sub">Seluruh daemon terikat loopback <code>127.0.0.1</code>. Log otomatis disanitasi dari token.</div>
+              </div>
+            </div>
+            <div class="table-scroll" role="region" aria-label="Layanan Systemd OCI" tabindex="0">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Service</th>
+                    <th>Status</th>
+                    <th class="right">Aksi</th>
+                  </tr>
+                </thead>
+                <tbody id="services-body"></tbody>
+              </table>
+            </div>
+            <div class="sub-bar">
+              <span class="card-sub" style="margin:0;">Log tambahan:</span>
+              <div class="btn-row">
+                <button class="ghost sm" data-log-unit="paseo-panel.service">Log Control Panel</button>
+                <button class="ghost sm" data-log-unit="paseo-meta-audit.service">Log Auto-Audit Meta</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <div class="card-title-group">
+                <h2>Provider Paseo Daemon</h2>
+                <div class="card-sub">Status ketersediaan agent provider pada daemon OCI.</div>
+              </div>
+            </div>
+            <div class="table-scroll" role="region" aria-label="Provider Paseo Daemon" tabindex="0">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Provider</th>
+                    <th>Status</th>
+                    <th>Mode Default</th>
+                  </tr>
+                </thead>
+                <tbody id="paseo-prov-body"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <div class="logbox" id="svc-log-box" aria-live="polite">
+          <div class="logbox-head">
+            <div class="btn-row">
+              <strong id="svc-log-title">Log Service</strong>
+              <span class="badge" id="svc-log-time">—</span>
+            </div>
+            <div class="btn-row">
+              <button class="ghost sm" id="btn-svc-log-refresh">Muat Ulang</button>
+              <button class="ghost sm" id="btn-svc-log-copy">Salin</button>
+              <button class="sm" id="btn-svc-log-close">Tutup</button>
+            </div>
+          </div>
+          <pre id="svc-log-pre"></pre>
+        </div>
+
+        <div class="card" id="tailscale-card">
+          <div class="card-head">
+            <div class="card-title-group">
+              <div class="btn-row" style="gap:8px;">
+                <h2>Akses Kedua · Tailscale (Tanpa Tunnel MacBook / Akses HP)</h2>
+                <span class="badge" id="ts-badge">—</span>
+              </div>
+              <div class="card-sub" id="ts-desc">Hubungkan OCI ke akun Tailscale Anda agar Control Panel, 9Router, dan Paseo bisa dibuka langsung dari HP atau MacBook tanpa SSH tunnel.</div>
+            </div>
+            <div class="btn-row" id="ts-actions"></div>
+          </div>
+          <div class="ts-urls" id="ts-urls" style="display:none;"></div>
+        </div>
+      </section>
+
+      <!-- LIVE JOB LOG DRAWER -->
+      <div class="logbox" id="job-box" aria-live="polite">
+        <div class="logbox-head">
+          <div class="btn-row">
+            <strong id="job-title">Log Tugas</strong>
+            <span class="badge" id="job-status">—</span>
+          </div>
+          <div class="btn-row">
+            <button class="ghost sm" id="btn-copy-log">Salin Log</button>
+            <button class="sm" id="btn-close-log">Tutup</button>
+          </div>
+        </div>
+        <pre id="job-log"></pre>
+      </div>
+    </main>
+  </div>
+</div>
+
+<!-- AUTH MODAL (AGY / CLAUDE / CODEX / TAILSCALE) -->
+<div class="modal-backdrop" id="auth-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+  <div class="modal">
+    <div class="card-head">
+      <div class="card-title-group">
+        <h2 id="modal-title">Login CLI</h2>
+        <div class="card-sub" id="modal-hint">Menunggu URL login dari CLI...</div>
+      </div>
+      <button class="sm danger" id="btn-auth-cancel">Tutup / Batal</button>
+    </div>
+
+    <div class="oauth-links" id="modal-links"></div>
+
+    <div class="device-code-wrap" id="modal-code-wrap" style="display:none;">
+      <div>
+        <div class="status-well-label">Kode Device</div>
+        <div class="device-code-val" id="modal-code" style="display:none;"></div>
+      </div>
+      <button class="sm" id="btn-copy-code">Salin Kode</button>
+    </div>
+
+    <div class="btn-row" id="modal-input-row" style="display:none;">
+      <input type="text" id="auth-code-input" placeholder="Paste authorization code dari browser..." autocomplete="off" />
+      <button class="primary sm" id="btn-auth-send">Kirim Kode</button>
+    </div>
+
+    <pre class="modal-pre" id="modal-output"></pre>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+const TOKEN = document.querySelector('meta[name="panel-token"]').content;
+let activeJobId = null;
+let jobTimer = null;
+let authTimer = null;
+let toastTimer = null;
+const lastStatus = { auth: {} };
+const cliKeys = ['agy', 'claude', 'codex', 'kiro'];
+const pending = new Map();
+const mutations = new Set();
+let logRequest = 0;
+let lastUpdates = null;
+let latestDeviceCode = '';
+let currentLogUnit = null;
+
+const TAB_META = {
+  auth: {
+    title: 'Akun & Login CLI',
+    desc: 'Kelola sesi login Antigravity CLI, Claude Code, Codex Native, dan Kiro beserta profil akun tersimpan.',
+  },
+  router9: {
+    title: '9Router & Meta Keys',
+    desc: 'Pantau pool key Meta, auto-audit harian, backup DB, OAuth callback helper, dan koneksi provider 9Router.',
+  },
+  updates: {
+    title: 'Update CLI Tools',
+    desc: 'Cek versi terbaru, update 1-klik atau batch, serta rollback aman untuk CLI utama di OCI.',
+  },
+  services: {
+    title: 'Layanan & Paseo',
+    desc: 'Smoke test jalur AI, log viewer systemd, status provider Paseo, dan akses kedua via Tailscale.',
+  },
+};
+
+const SERVICE_LABELS = {
+  'paseo-oci.service': 'Paseo Daemon',
+  'paseo-9router.service': '9Router Proxy',
+  'paseo-muse-meta.service': 'Muse Meta Bridge',
+  'paseo-muse-opencode.service': 'Muse OpenCode Bridge',
+  'warp-svc.service': 'Cloudflare WARP',
+  'privoxy.service': 'Privoxy HTTP Proxy',
+  'paseo-panel.service': 'OCI Control Panel',
+  'paseo-meta-audit.service': 'Auto-Audit Meta',
+  'cloudflared-paseo-panel.service': 'Cloudflare Tunnel',
+};
+
+let cfAccessInfo = { enabled: false, panel_host: null, router_host: null };
+
+function isCfPanelHost(h) {
+  if (cfAccessInfo && cfAccessInfo.panel_host && h === cfAccessInfo.panel_host) return true;
+  return window.location.protocol === 'https:' && !['127.0.0.1', 'localhost'].includes(h) && !h.endsWith('.ts.net');
+}
+
+function router9Origin() {
+  const h = window.location.hostname || '127.0.0.1';
+  if (cfAccessInfo && cfAccessInfo.router_host && isCfPanelHost(h)) {
+    return `https://${cfAccessInfo.router_host}`;
+  }
+  if (isCfPanelHost(h) && h.startsWith('panel.')) {
+    return `https://router.${h.slice('panel.'.length)}`;
+  }
+  return `http://${h}:20129`;
+}
+
+function syncDynamicLinks(cfInfo) {
+  if (cfInfo && typeof cfInfo === 'object') cfAccessInfo = cfInfo;
+  const h = window.location.hostname || '127.0.0.1';
+  const base = router9Origin();
+  const isCf = isCfPanelHost(h);
+  const routerHost = (() => { try { return new URL(base).host; } catch { return `${h}:20129`; } })();
+  const hostLabel = isCf ? routerHost : `${h}:20129`;
+  document.getElementById('link-r9-sidebar').href = `${base}/dashboard`;
+  document.getElementById('sidebar-r9-sub').textContent = hostLabel;
+  document.getElementById('link-r9-mobile').href = `${base}/dashboard`;
+  document.getElementById('link-r9-auth').href = `${base}/dashboard/providers`;
+  document.getElementById('link-r9-providers').href = `${base}/dashboard/providers`;
+  const isLocal = ['127.0.0.1', 'localhost'].includes(h);
+  document.getElementById('chip-mode').textContent = isCf ? 'CF Access' : (isLocal ? 'Loopback' : 'Tailscale');
+}
+
+function toast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('open');
+  if (toastTimer) clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => {
+    el.classList.remove('open');
+    toastTimer = null;
+  }, 3400);
+}
+
+async function copyText(txt, okMsg = 'Disalin ke clipboard') {
+  try {
+    await navigator.clipboard.writeText(txt);
+    toast(okMsg);
+  } catch {
+    toast('Gagal menyalin ke clipboard');
+  }
+}
+
+function cleanWarp(raw) {
+  if (!raw) return 'Tidak diketahui';
+  return String(raw).replace(/^status update:\s*/i, '').trim() || 'Tidak diketahui';
+}
+
+function stripAnsi(str) {
+  return String(str || '')
+    .replace(/\x1b\[[0-9;?<>]*[ -/]*[@-~]/g, '')
+    .replace(/\x1b\][^\x07]*\x07/g, '')
+    .replace(/─{41,}/g, '─'.repeat(40));
+}
+
+function formatMode(mode) {
+  if (!mode) return '—';
+  const s = String(mode);
+  if (s.startsWith('http://') || s.startsWith('https://')) {
+    const hashIdx = s.indexOf('#');
+    if (hashIdx !== -1 && hashIdx < s.length - 1) return 'acp:' + s.slice(hashIdx + 1);
+    try { return new URL(s).hostname; } catch { return s.slice(0, 24) + '…'; }
+  }
+  return s;
+}
+
+function formatTime(iso) {
+  if (!iso) return '—';
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return iso;
+  return d.toLocaleString('id-ID', {
+    day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit',
+  });
+}
+
+function formatResetEta(iso) {
+  if (!iso) return 'Belum aktif';
+  const dt = new Date(iso);
+  if (Number.isNaN(dt.getTime())) return String(iso);
+  const diffMs = dt.getTime() - Date.now();
+  const sameDay = dt.toDateString() === new Date().toDateString();
+  const timeStr = sameDay
+    ? dt.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })
+    : formatTime(iso);
+  if (diffMs <= 0) return `Reset ${timeStr} (segera)`;
+  const totalMin = Math.ceil(diffMs / 60000);
+  const days = Math.floor(totalMin / 1440);
+  const hours = Math.floor((totalMin % 1440) / 60);
+  const mins = totalMin % 60;
+  let eta = '';
+  if (days > 0) eta = `${days}h ${hours}j`;
+  else if (hours > 0) eta = mins > 0 ? `${hours}j ${mins}m` : `${hours}j`;
+  else eta = `${Math.max(1, mins)}m`;
+  return `Reset ${timeStr} (${eta})`;
+}
+
+async function apiGet(url) {
+  const r = await fetch(url, { cache: 'no-store', signal: AbortSignal.timeout(45000) });
+  return readResponse(r);
+}
+
+async function readResponse(r) {
+  if (r.redirected || !r.headers.get('content-type')?.includes('application/json')) {
+    throw new Error('Respons panel tidak valid. Muat ulang halaman untuk memeriksa sesi.');
+  }
+  const data = await r.json();
+  if (data?.error === 'invalid_csrf_token') throw new Error('Sesi panel berubah. Muat ulang halaman.');
+  if (!r.ok) throw new Error(data?.error || ('HTTP ' + r.status));
+  return data;
+}
+
+async function apiPost(url, body = {}) {
+  const r = await fetch(url, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'X-Panel-Token': TOKEN },
+    body: JSON.stringify(body),
+  });
+  return readResponse(r);
+}
+
+function el(tag, attrs = {}, children = []) {
+  const node = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) {
+    if (k === 'class') node.className = v;
+    else if (k === 'text') node.textContent = v;
+    else if (v !== undefined && v !== null) node.setAttribute(k, String(v));
+  }
+  for (const c of children) {
+    if (typeof c === 'string') node.appendChild(document.createTextNode(c));
+    else if (c) node.appendChild(c);
+  }
+  return node;
+}
+
+function makeBadge(tone, text, withDot = false) {
+  const kids = [];
+  if (withDot) kids.push(el('span', { class: 'dot ' + tone }));
+  kids.push(text);
+  return el('span', { class: 'badge' + (tone ? ' ' + tone : '') }, kids);
+}
+
+function makeToolSvg(key) {
+  const wrap = document.createElement('div');
+  wrap.className = 'tool-icon';
+  wrap.setAttribute('aria-hidden', 'true');
+  if (key === 'agy') {
+    wrap.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 19 21 12 17 5 21 12 2"/></svg>';
+  } else if (key === 'claude') {
+    wrap.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18"/><path d="M3 12h18"/><path d="m5.6 5.6 12.8 12.8"/><path d="m18.4 5.6-12.8 12.8"/></svg>';
+  } else if (key === 'kiro') {
+    wrap.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a7 7 0 0 0-7 7v11l3-2 2 2 2-2 2 2 2-2 3 2V9a7 7 0 0 0-7-7Z"/><circle cx="9.5" cy="10" r="1"/><circle cx="14.5" cy="10" r="1"/></svg>';
+  } else {
+    wrap.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg>';
+  }
+  return wrap;
+}
+
+function renderProvidersTable(providers, query = '') {
+  const q = query.trim().toLowerCase();
+  const list = (providers || []).filter(p => {
+    if (!q) return true;
+    return [p.label, p.prefix, p.auth_type, p.id].some(v => String(v || '').toLowerCase().includes(q));
+  });
+  const countEl = document.getElementById('r9-provider-count');
+  countEl.textContent = q
+    ? `Menampilkan ${list.length} dari ${(providers || []).length} provider.`
+    : `${(providers || []).length} provider terdaftar di database 9Router OCI.`;
+
+  const body = document.getElementById('r9-providers-body');
+  body.replaceChildren();
+  if (!list.length) {
+    body.appendChild(el('tr', {}, [
+      el('td', { colspan: '5', style: 'text-align:center;color:var(--text-3);padding:20px;' }, ['Tidak ada provider yang cocok dengan pencarian.']),
+    ]));
+    return;
+  }
+  for (const p of list) {
+    const activeNum = Number(p.active || 0);
+    const disabledNum = Number(p.disabled || 0);
+    body.appendChild(el('tr', {}, [
+      el('td', {}, [
+        el('div', { style: 'display:flex;align-items:center;gap:8px;' }, [
+          el('span', { class: 'dot ' + (activeNum > 0 ? 'ok' : '') }),
+          el('span', { class: 'cell-main', text: p.label || p.id }),
+        ]),
+      ]),
+      el('td', { class: 'mono', text: p.prefix || '—' }),
+      el('td', {}, [el('span', { class: 'badge', text: p.auth_type || '—' })]),
+      el('td', { class: 'mono right', style: activeNum > 0 ? 'color:var(--ok-fg);font-weight:600;' : 'color:var(--text-3);', text: String(activeNum) }),
+      el('td', { class: 'mono right', style: disabledNum > 0 ? 'color:var(--text-2);' : 'color:var(--text-3);', text: String(disabledNum) }),
+    ]));
+  }
+}
+
+function renderBackupsList(backups) {
+  const list = document.getElementById('r9-backups-list');
+  list.replaceChildren();
+  if (!backups || !backups.length) {
+    list.appendChild(el('div', { class: 'prof-empty', text: 'Belum ada file backup 9Router.' }));
+    return;
+  }
+  for (const bk of backups.slice(0, 6)) {
+    const btnRestore = el('button', { class: 'sm danger', text: 'Restore' });
+    btnRestore.onclick = async () => {
+      if (!window.confirm(`Pulihkan database 9Router dari ${bk.name}? Backup pengaman akan dibuat otomatis terlebih dahulu.`)) return;
+      try {
+        const res = await apiPost('/api/router9/restore', { name: bk.name });
+        watchJob(res.job_id);
+      } catch (e) { toast(e.message); }
+    };
+    list.appendChild(el('div', { class: 'prof-item' }, [
+      el('div', { style: 'min-width:0;' }, [
+        el('div', { class: 'prof-item-name mono', title: bk.name, text: bk.name.replace(/^data\.sqlite\./, '') }),
+        el('div', { style: 'font-size:11px;color:var(--text-3);', text: `${bk.size_mb} MB · ${formatTime(bk.created_at)}` }),
+      ]),
+      btnRestore,
+    ]));
+  }
+}
+
+function renderGithubCard(gh) {
+  const badge = document.getElementById('gh-badge');
+  const sshBadge = document.getElementById('gh-ssh-badge');
+  const desc = document.getElementById('gh-desc');
+  const actions = document.getElementById('gh-actions');
+  const metaGrid = document.getElementById('gh-meta-grid');
+  actions.replaceChildren();
+  metaGrid.replaceChildren();
+
+  if (!gh) {
+    badge.className = 'badge warn';
+    badge.textContent = 'Memuat...';
+    sshBadge.className = 'badge';
+    sshBadge.textContent = 'SSH —';
+    return;
+  }
+
+  const logged = !!gh.logged_in;
+  const sshOk = !!gh.ssh_verified;
+
+  badge.className = 'badge ' + (logged ? 'ok' : 'warn');
+  badge.textContent = logged ? `gh: @${gh.username || 'aktif'}` : 'gh: Perlu Login';
+
+  sshBadge.className = 'badge ' + (sshOk ? 'ok' : 'warn');
+  sshBadge.textContent = sshOk ? 'Git SSH Aktif' : 'Git SSH Belum Terdaftar';
+
+  desc.textContent = logged && sshOk
+    ? `Terhubung sebagai @${gh.username || 'GitHub'} dengan SSH key khusus paseo-oci. Siap untuk git pull/push & gh CLI di semua repositori kerja.`
+    : 'Klik Login GitHub untuk autentikasi device-code resmi — SSH key khusus VM paseo-oci akan otomatis didaftarkan ke akun GitHub Anda.';
+
+  const btnLogin = el('button', { class: logged ? 'sm' : 'primary sm', text: logged ? 'Login Ulang GitHub' : 'Login GitHub' });
+  btnLogin.onclick = () => startAuth('github');
+  actions.appendChild(btnLogin);
+
+  if (logged) {
+    const btnSync = el('button', { class: sshOk ? 'sm' : 'primary sm', text: sshOk ? 'Uji Ulang SSH' : 'Daftar & Uji SSH Key' });
+    btnSync.onclick = async () => {
+      btnSync.disabled = true;
+      btnSync.textContent = 'Menyinkronkan...';
+      try {
+        const res = await apiPost('/api/github/sync-ssh');
+        toast(res.message || 'SSH key GitHub disinkronkan');
+        refreshAll();
+      } catch (e) { toast(e.message); }
+      finally { btnSync.disabled = false; btnSync.textContent = sshOk ? 'Uji Ulang SSH' : 'Daftar & Uji SSH Key'; }
+    };
+    actions.appendChild(btnSync);
+
+    const btnOut = el('button', { class: 'sm danger', text: 'Logout' });
+    btnOut.onclick = async () => {
+      if (!window.confirm('Logout gh CLI di OCI? SSH key di GitHub tidak dihapus.')) return;
+      try {
+        await apiPost('/api/auth/logout', { tool: 'github' });
+        toast('Logout GitHub CLI selesai');
+        refreshAll();
+      } catch (e) { toast(e.message); }
+    };
+    actions.appendChild(btnOut);
+  }
+
+  const authorVal = (gh.git_user_name || gh.git_user_email)
+    ? `${gh.git_user_name || '—'} <${gh.git_user_email || '—'}>`
+    : 'Belum diatur';
+  const fpVal = gh.ssh_key_fingerprint || 'Belum ada key';
+  const sshDetailVal = sshOk ? 'git@github.com terverifikasi' : (gh.ssh_detail || 'Menunggu login & daftar key');
+
+  metaGrid.appendChild(el('div', { class: 'ts-url-tile' }, [
+    el('div', { class: 'ts-url-info' }, [
+      el('div', { class: 'ts-url-label', text: 'Git Author (OCI)' }),
+      el('span', { class: 'ts-url-val', title: authorVal, text: authorVal }),
+    ]),
+  ]));
+
+  const keyTileChildren = [
+    el('div', { class: 'ts-url-info' }, [
+      el('div', { class: 'ts-url-label', text: 'SSH Key Khusus OCI (Ed25519)' }),
+      el('span', { class: 'ts-url-val', title: fpVal, text: fpVal }),
+    ]),
+  ];
+  if (gh.ssh_key_pub) {
+    const btnCopyPub = el('button', { class: 'ghost sm', text: 'Salin Pubkey' });
+    btnCopyPub.onclick = () => copyText(gh.ssh_key_pub, 'Public key OCI disalin');
+    keyTileChildren.push(btnCopyPub);
+  }
+  metaGrid.appendChild(el('div', { class: 'ts-url-tile' }, keyTileChildren));
+
+  metaGrid.appendChild(el('div', { class: 'ts-url-tile' }, [
+    el('div', { class: 'ts-url-info' }, [
+      el('div', { class: 'ts-url-label', text: 'Status Koneksi git@github.com' }),
+      el('span', { class: 'ts-url-val', title: sshDetailVal, text: sshDetailVal }),
+    ]),
+  ]));
+}
+
+function renderAwsCard(aws) {
+  const badge = document.getElementById('aws-badge');
+  const desc = document.getElementById('aws-desc');
+  const actions = document.getElementById('aws-actions');
+  const metaGrid = document.getElementById('aws-meta-grid');
+  actions.replaceChildren();
+  metaGrid.replaceChildren();
+
+  if (!aws || !aws.installed) {
+    badge.className = 'badge err';
+    badge.textContent = 'Belum Terpasang';
+    return;
+  }
+
+  const logged = !!aws.logged_in;
+  if (logged && aws.is_root) {
+    badge.className = 'badge warn';
+    badge.textContent = 'Aktif · Root';
+    desc.textContent = 'Sesi AWS Root aktif pada profil default OCI. Disarankan klik Logout AWS setelah aksi selesai agar sesi root tidak tertinggal.';
+  } else if (logged) {
+    badge.className = 'badge ok';
+    badge.textContent = 'Aktif';
+    desc.textContent = 'Sesi AWS CLI aktif pada profil default di OCI dan otomatis refresh selama masa berlaku token.';
+  } else {
+    badge.className = 'badge';
+    badge.textContent = 'Belum Login';
+    desc.textContent = 'Klik Login AWS (--remote) untuk autentikasi browser dengan authorization code. Operasi rutin tetap bisa memakai ~/.aws-credentials (IAM operator).';
+  }
+
+  const btnLogin = el('button', { class: logged ? 'sm' : 'primary sm', text: logged ? 'Login Ulang AWS' : 'Login AWS (--remote)' });
+  btnLogin.onclick = () => startAuth('aws');
+  actions.appendChild(btnLogin);
+
+  const btnCheck = el('button', { class: 'sm', text: 'Cek Sesi' });
+  btnCheck.onclick = async () => {
+    btnCheck.disabled = true;
+    btnCheck.textContent = 'Mengecek...';
+    try {
+      await apiGet('/api/auth/aws/status?force=1');
+      await refreshAll();
+      toast('Status sesi AWS diperbarui');
+    } catch (e) { toast(e.message); }
+    finally { btnCheck.disabled = false; btnCheck.textContent = 'Cek Sesi'; }
+  };
+  actions.appendChild(btnCheck);
+
+  if (logged) {
+    const btnOut = el('button', { class: 'sm danger', text: 'Logout AWS' });
+    btnOut.onclick = async () => {
+      try {
+        await apiPost('/api/auth/logout', { tool: 'aws' });
+        toast('Sesi AWS CLI ditutup');
+        refreshAll();
+      } catch (e) { toast(e.message); }
+    };
+    actions.appendChild(btnOut);
+  }
+
+  const identVal = logged ? (aws.arn || `Account ${aws.account}`) : (aws.error || 'Tidak ada sesi aktif');
+  const cliVal = `v${aws.version || '?'} · region ${aws.region || 'us-east-1'}`;
+  const iamVal = aws.iam_credentials_available ? 'Tersedia (.aws-credentials)' : 'Tidak ditemukan';
+
+  metaGrid.appendChild(el('div', { class: 'ts-url-tile' }, [
+    el('div', { class: 'ts-url-info' }, [
+      el('div', { class: 'ts-url-label', text: 'Caller Identity (Profil default)' }),
+      el('span', { class: 'ts-url-val', title: identVal, text: identVal }),
+    ]),
+  ]));
+
+  metaGrid.appendChild(el('div', { class: 'ts-url-tile' }, [
+    el('div', { class: 'ts-url-info' }, [
+      el('div', { class: 'ts-url-label', text: 'AWS CLI & Region Default' }),
+      el('span', { class: 'ts-url-val', title: cliVal, text: cliVal }),
+    ]),
+  ]));
+
+  metaGrid.appendChild(el('div', { class: 'ts-url-tile' }, [
+    el('div', { class: 'ts-url-info' }, [
+      el('div', { class: 'ts-url-label', text: 'IAM Operator (.aws-credentials)' }),
+      el('span', { class: 'ts-url-val', title: iamVal, text: iamVal }),
+    ]),
+  ]));
+}
+
+function renderTailscaleCard(ts) {
+  const badge = document.getElementById('ts-badge');
+  const desc = document.getElementById('ts-desc');
+  const actions = document.getElementById('ts-actions');
+  const urlsBox = document.getElementById('ts-urls');
+  actions.replaceChildren();
+  urlsBox.replaceChildren();
+
+  const chipTs = document.getElementById('chip-ts');
+  const dotTs = document.getElementById('dot-ts');
+
+  if (!ts || !ts.installed) {
+    badge.className = 'badge err';
+    badge.textContent = 'Belum Terpasang';
+    chipTs.textContent = 'Off';
+    dotTs.className = 'dot err';
+    urlsBox.style.display = 'none';
+    return;
+  }
+
+  if (!ts.connected) {
+    badge.className = 'badge warn';
+    badge.textContent = ts.backend_state === 'NeedsLogin' ? 'Perlu Login' : (ts.backend_state || 'Offline');
+    chipTs.textContent = 'Perlu Login';
+    dotTs.className = 'dot warn';
+    desc.textContent = 'Tailscale sudah terpasang di OCI (tidak mengganggu WARP). Klik Login Tailscale untuk menghubungkan akun Anda — setelah login, Serve (:6780, :20129, :6767) aktif otomatis.';
+    const btnConnect = el('button', { class: 'primary sm', text: 'Login & Hubungkan Tailscale' });
+    btnConnect.onclick = () => startAuth('tailscale');
+    actions.appendChild(btnConnect);
+    urlsBox.style.display = 'none';
+    return;
+  }
+
+  badge.className = 'badge ok';
+  badge.textContent = ts.serve_active ? `Terhubung · ${ts.ip}` : `Terhubung (${ts.ip}) · Serve Off`;
+  chipTs.textContent = ts.ip || 'Online';
+  dotTs.className = 'dot ok';
+  desc.textContent = `Terhubung ke Tailnet ${ts.tailnet || ''} sebagai ${ts.dns_name || ts.hostname || 'paseo-oci'}. Disarankan menonaktifkan Key Expiry di Tailscale Admin agar tidak perlu login ulang.`;
+
+  const btnServe = el('button', { class: ts.serve_active ? 'sm' : 'primary sm', text: ts.serve_active ? 'Perbarui Serve' : 'Aktifkan Serve' });
+  btnServe.onclick = async () => {
+    btnServe.disabled = true;
+    try {
+      await apiPost('/api/tailscale/serve');
+      toast('Tailscale Serve (:6780, :20129, :6767) diaktifkan');
+      refreshAll();
+    } catch (e) { toast(e.message); }
+    finally { btnServe.disabled = false; }
+  };
+
+  const btnLogout = el('button', { class: 'sm danger', text: 'Putuskan' });
+  btnLogout.onclick = async () => {
+    if (!window.confirm('Putuskan koneksi Tailscale di OCI? Akses lewat SSH tunnel MacBook tetap berjalan normal.')) return;
+    try {
+      await apiPost('/api/tailscale/logout');
+      toast('Tailscale diputuskan');
+      refreshAll();
+    } catch (e) { toast(e.message); }
+  };
+
+  actions.appendChild(btnServe);
+  actions.appendChild(btnLogout);
+
+  const u = ts.urls || {};
+  const urlItems = [
+    { label: 'Control Panel (HP / MacBook)', val: u.panel },
+    { label: '9Router Dashboard', val: u.router9 },
+    { label: 'Paseo Daemon (Add Host TCP)', val: u.paseo_tcp },
+  ].filter(it => it.val);
+
+  if (urlItems.length) {
+    urlsBox.style.display = 'grid';
+    for (const it of urlItems) {
+      const btnCopy = el('button', { class: 'ghost sm', text: 'Salin' });
+      btnCopy.onclick = () => copyText(it.val, `${it.label} disalin`);
+      urlsBox.appendChild(el('div', { class: 'ts-url-tile' }, [
+        el('div', { class: 'ts-url-info' }, [
+          el('div', { class: 'ts-url-label', text: it.label }),
+          el('span', { class: 'ts-url-val', title: it.val, text: it.val }),
+        ]),
+        btnCopy,
+      ]));
+    }
+  } else {
+    urlsBox.style.display = 'none';
+  }
+}
+
+function renderSystem(sys, timestamp) {
+  if (sys && sys.cf_access) syncDynamicLinks(sys.cf_access);
+  const services = sys.services || {};
+  const svcEntries = Object.entries(services);
+  const svcActive = svcEntries.filter(([, st]) => st === 'active').length;
+  const allSvcOk = svcEntries.length > 0 && svcActive === svcEntries.length;
+
+  const warpText = cleanWarp(sys.warp);
+  const warpOk = /^connected\b/i.test(warpText);
+
+  // Sidebar brand & telemetry
+  document.getElementById('chip-host').textContent = (sys.hostname || 'paseo') + (allSvcOk ? ' · Online' : ' · Periksa');
+  document.getElementById('dot-host').className = 'dot ' + (allSvcOk ? 'ok' : 'err');
+  document.getElementById('tele-updated').textContent = timestamp ? formatTime(timestamp) : '—';
+
+  if (sys.disk) {
+    const pct = Math.min(100, Math.max(0, Number(sys.disk.used_pct || 0)));
+    document.getElementById('tele-disk').textContent = `${sys.disk.used_gb}/${sys.disk.total_gb} GB`;
+    const bar = document.getElementById('bar-disk');
+    bar.style.width = `${pct}%`;
+    bar.className = 'bar-fill ' + (pct > 85 ? 'warn' : '');
+  }
+  if (sys.ram) {
+    const avail = Number(sys.ram.avail_gb || 0);
+    const total = Number(sys.ram.total_gb || 1);
+    const pct = Math.min(100, Math.max(0, Math.round((avail / total) * 100)));
+    document.getElementById('tele-ram').textContent = `${avail}/${total} GB`;
+    document.getElementById('bar-ram').style.width = `${pct}%`;
+  }
+  document.getElementById('chip-warp').textContent = warpText;
+  document.getElementById('dot-warp').className = 'dot ' + (warpOk ? 'ok' : 'warn');
+
+  // KPI strip
+  document.getElementById('kpi-svc').textContent = `${svcActive} / ${svcEntries.length}`;
+  document.getElementById('kpi-dot-svc').className = 'dot ' + (allSvcOk ? 'ok' : 'err');
+  document.getElementById('kpi-svc-sub').textContent = allSvcOk ? 'Semua unit systemd aktif' : 'Ada unit nonaktif';
+  document.getElementById('nav-count-services').textContent = `${svcActive}/${svcEntries.length}`;
+
+  document.getElementById('kpi-warp').textContent = warpText;
+  document.getElementById('kpi-dot-warp').className = 'dot ' + (warpOk ? 'ok' : 'warn');
+  document.getElementById('kpi-warp-sub').textContent = sys.disk && sys.ram
+    ? `Disk sisa ${sys.disk.free_gb} GB · RAM ${sys.ram.avail_gb} GB`
+    : 'Proxy egress OCI';
+
+  // Tab 4: Services, Paseo Providers & Tailscale
+  const svcBody = document.getElementById('services-body');
+  svcBody.replaceChildren();
+  for (const [unit, st] of svcEntries) {
+    const btnLog = el('button', { class: 'ghost sm', text: 'Log' });
+    btnLog.onclick = () => loadServiceLogs(unit);
+    const btnRestart = el('button', { class: 'sm', text: 'Restart' });
+    btnRestart.onclick = async () => {
+      try { const res = await apiPost('/api/service/restart', { unit }); watchJob(res.job_id); }
+      catch (e) { toast(e.message); }
+    };
+    svcBody.appendChild(el('tr', {}, [
+      el('td', {}, [
+        el('span', { class: 'cell-main', text: SERVICE_LABELS[unit] || unit }),
+        el('span', { class: 'cell-sub', text: unit }),
+      ]),
+      el('td', {}, [makeBadge(st === 'active' ? 'ok' : 'err', st, true)]),
+      el('td', { class: 'right' }, [
+        el('div', { class: 'btn-row', style: 'justify-content:flex-end;flex-wrap:nowrap;gap:6px;' }, [btnLog, btnRestart]),
+      ]),
+    ]));
+  }
+
+  renderTailscaleCard(sys.tailscale || null);
+}
+
+function renderCli(key) {
+  const auth = lastStatus.auth;
+  const authKeys = ['agy', 'claude', 'codex', 'kiro'];
+  const loggedCount = authKeys.filter(k => auth[k] && auth[k].logged_in).length;
+  document.getElementById('kpi-auth').textContent = `${loggedCount} / 4 Akun`;
+  document.getElementById('kpi-dot-auth').className = 'dot ' + (loggedCount > 0 ? 'ok' : 'warn');
+  document.getElementById('kpi-auth-sub').textContent = loggedCount === 4 ? 'Semua CLI siap digunakan' : 'AGY · Claude · Codex · Kiro';
+  document.getElementById('nav-count-auth').textContent = `${loggedCount}/4`;
+
+  // Only replace the affected card. Preserve drafts and keyboard focus.
+  const grid = document.getElementById('auth-grid');
+  const cardDefs = [
+    {
+      key: 'agy',
+      title: 'Antigravity CLI',
+      cmd: 'agy · CLI-only',
+      info: auth.agy || {},
+      desc: 'Login OAuth resmi Google CLI di Linux (tanpa Desktop). Otomatis reload Paseo setelah selesai.',
+    },
+    {
+      key: 'claude',
+      title: 'Claude Code',
+      cmd: 'claude · OAuth',
+      info: auth.claude || {},
+      desc: 'Autentikasi akun Claude Pro/Max atau Console melalui browser callback langsung di OCI.',
+    },
+    {
+      key: 'codex',
+      title: 'Codex Native',
+      cmd: 'codex · Device Auth',
+      info: auth.codex || {},
+      desc: 'Sesi ChatGPT langsung untuk Codex CLI. Jalur codex-9router dikelola melalui 9Router.',
+    },
+    {
+      key: 'kiro',
+      title: 'Kiro CLI',
+      cmd: `kiro-cli${(auth.kiro && auth.kiro.version) ? ' v' + auth.kiro.version : ''} · Device Auth`,
+      info: auth.kiro || {},
+      desc: 'Login device-code resmi Kiro (Builder ID, Google, GitHub). Otomatis reload & refresh provider kiro di Paseo.',
+    },
+  ];
+
+  for (const def of cardDefs) {
+    if (def.key !== key) continue;
+    const old = grid.querySelector('[data-tool="' + key + '"]');
+    const oldInput = old.querySelector('input');
+    const editing = oldInput && document.activeElement === oldInput;
+    const logged = !!def.info.logged_in;
+    const needsRelogin = def.key === 'agy' && logged && !!def.info.needs_relogin;
+    const badge = needsRelogin
+      ? makeBadge('warn', 'Perlu Relogin', true)
+      : makeBadge(logged ? 'ok' : 'warn', logged ? 'Aktif' : 'Perlu Login', true);
+
+    let detailTxt = 'Belum ada akun aktif di OCI';
+    let detailMuted = !logged;
+    if (def.key === 'agy' && def.info.email) {
+      detailTxt = `${def.info.email} (${def.info.auth_method || 'oauth'})`;
+      detailMuted = false;
+    } else if (def.key === 'claude' && logged) {
+      detailTxt = def.info.email || def.info.auth_method || 'Terautentikasi';
+      detailMuted = false;
+    } else if (def.key === 'codex') {
+      const base = def.info.status_text || 'Not logged in';
+      detailTxt = def.info.last_refresh ? `${base} · refresh ${def.info.last_refresh}` : base;
+      detailMuted = !logged;
+    } else if (def.key === 'kiro' && logged) {
+      const kPlan = def.info.usage && def.info.usage.plan ? def.info.usage.plan : '';
+      const kMeta = [def.info.provider, kPlan].filter(Boolean).join(' · ');
+      detailTxt = kMeta ? `${def.info.identity || 'Aktif'} (${kMeta})` : (def.info.identity || 'Aktif');
+      detailMuted = false;
+    }
+
+    const card = el('div', { class: 'auth-card', 'data-tool': key }, [
+      el('div', { class: 'auth-card-top' }, [
+        el('div', { class: 'auth-identity' }, [
+          makeToolSvg(def.key),
+          el('div', {}, [
+            el('h2', { class: 'auth-title', text: def.title }),
+            el('div', { class: 'auth-cmd', text: def.cmd }),
+          ]),
+        ]),
+        badge,
+      ]),
+      el('p', { class: 'auth-desc', text: def.desc }),
+      el('div', { class: 'status-well' }, [
+        el('div', { class: 'status-well-label', text: 'Status Sesi OCI' }),
+        el('div', { class: 'status-well-val' + (detailMuted ? ' muted' : ''), text: detailTxt }),
+      ]),
+    ]);
+
+    if (def.key === 'agy' && logged && def.info.usage) {
+      const agU = def.info.usage;
+      if (agU.items && agU.items.length) {
+        const qGrid = el('div', { class: 'quota-grid' });
+        for (const qi of agU.items) {
+          const pct = Number(qi.remaining_pct || 0);
+          const barCls = pct <= 10 ? 'bar-fill err' : (pct <= 30 ? 'bar-fill warn' : 'bar-fill ok');
+          const resetLabel = formatResetEta(qi.reset_at);
+          const resetTip = qi.reset_at ? `Reset: ${formatTime(qi.reset_at)}` : 'Jendela kuota belum mulai terpakai';
+          qGrid.appendChild(el('div', { class: 'quota-item', title: resetTip }, [
+            el('div', { class: 'quota-meta' }, [
+              el('span', { text: `${qi.group} · ${qi.window}` }),
+              el('strong', { text: `${pct}%` }),
+            ]),
+            el('div', { class: 'bar-track' }, [
+              el('div', { class: barCls, style: `width:${pct}%` }),
+            ]),
+            el('div', { class: 'prof-note', style: 'margin-top:2px;', text: resetLabel }),
+          ]));
+        }
+        const qChildren = [
+          el('div', { class: 'quota-head' }, [
+            el('span', { text: agU.stale ? 'Sisa Kuota · Data Terakhir' : 'Sisa Kuota (agy usage)' }),
+            el('span', { class: 'mono', text: formatTime(agU.fetched_at) }),
+          ]),
+          qGrid,
+        ];
+        if (agU.stale && agU.error) {
+          qChildren.push(el('div', { class: 'prof-note', style: 'margin-top:6px;color:var(--warn);', text: agU.error }));
+        }
+        card.appendChild(el('div', { class: 'quota-box' }, qChildren));
+      } else if (agU.error) {
+        card.appendChild(el('div', { class: 'quota-box' }, [
+          el('div', { class: 'quota-head' }, [
+            el('span', { text: 'Sisa Kuota (agy usage)' }),
+            el('span', { class: 'mono', text: formatTime(agU.fetched_at) }),
+          ]),
+          el('div', { class: 'prof-note', style: 'color:var(--warn);line-height:1.45;', text: agU.error }),
+        ]));
+      }
+    }
+
+    if (def.key === 'kiro' && logged && def.info.usage && def.info.usage.items && def.info.usage.items.length) {
+      const kItems = def.info.usage.items;
+      const qGrid = el('div', { class: 'quota-grid', style: kItems.length === 1 ? 'grid-template-columns:1fr;' : '' });
+      for (const qi of kItems) {
+        const pct = Number(qi.remaining_pct || 0);
+        const barCls = pct <= 10 ? 'bar-fill err' : (pct <= 30 ? 'bar-fill warn' : 'bar-fill ok');
+        const remNum = Number(qi.remaining || 0).toFixed(2).replace(/\.00$/, '');
+        const limNum = Number(qi.limit || 0).toFixed(0);
+        const usedNum = Number(qi.used || 0).toFixed(2).replace(/\.00$/, '');
+        const resetTxt = qi.reset_at ? formatResetEta(qi.reset_at) : 'Tanpa jadwal reset';
+        qGrid.appendChild(el('div', { class: 'quota-item', title: `Terpakai ${usedNum} / ${limNum} · ${resetTxt}` }, [
+          el('div', { class: 'quota-meta' }, [
+            el('span', { text: `${qi.label} · ${remNum} / ${limNum}` }),
+            el('strong', { text: `${pct}%` }),
+          ]),
+          el('div', { class: 'bar-track' }, [
+            el('div', { class: barCls, style: `width:${pct}%` }),
+          ]),
+          el('div', { class: 'prof-note', style: 'margin-top:2px;', text: `Terpakai ${usedNum} · ${resetTxt}` }),
+        ]));
+      }
+      const kHead = def.info.usage.plan ? `Sisa Kuota (${def.info.usage.plan})` : 'Sisa Kuota (Kiro Credits)';
+      card.appendChild(el('div', { class: 'quota-box' }, [
+        el('div', { class: 'quota-head' }, [
+          el('span', { text: kHead }),
+          el('span', { class: 'mono', text: formatTime(def.info.usage.fetched_at) }),
+        ]),
+        qGrid,
+      ]));
+    }
+
+    if (def.key === 'claude' && logged && def.info.usage?.items?.length) {
+      const usage = def.info.usage;
+      const qGrid = el('div', { class: 'quota-grid' });
+      for (const qi of usage.items) {
+        const pct = Math.max(0, Math.min(100, Number(qi.remaining_pct || 0)));
+        const barCls = pct <= 10 ? 'bar-fill err' : (pct <= 30 ? 'bar-fill warn' : 'bar-fill ok');
+        qGrid.appendChild(el('div', { class: 'quota-item', title: qi.reset_at ? `Reset: ${formatTime(qi.reset_at)}` : 'Jendela aktif' }, [
+          el('div', { class: 'quota-meta' }, [
+            el('span', { text: qi.label }),
+            el('strong', { text: `${Math.round(pct)}%` }),
+          ]),
+          el('div', { class: 'bar-track' }, [el('div', { class: barCls, style: `width:${pct}%` })]),
+          el('div', { class: 'prof-note', style: 'margin-top:2px;', text: qi.reset_at ? formatResetEta(qi.reset_at) : 'Tanpa jadwal reset' }),
+        ]));
+      }
+      card.appendChild(el('div', { class: 'quota-box' }, [
+        el('div', { class: 'quota-head' }, [
+          el('span', { text: `Sisa Kuota (${usage.plan || 'Claude'})` }),
+          el('span', { class: 'mono', text: formatTime(usage.fetched_at) }),
+        ]),
+        qGrid,
+      ]));
+    } else if (def.key === 'claude' && logged && def.info.usage?.error) {
+      card.appendChild(el('div', { class: 'quota-box' }, [
+        el('div', { class: 'prof-note', style: 'color:var(--warn);line-height:1.45;', text: def.info.usage.error }),
+      ]));
+    }
+
+    if (logged && ['agy', 'kiro', 'claude'].includes(key) && !def.info.usage?.items?.length && !def.info.usage?.error) {
+      card.appendChild(el('div', { class: 'prof-note', role: 'status', text: def.info.loadingUsage ? 'Memuat kuota…' : 'Kuota belum tersedia.' }));
+    }
+    if (key === 'kiro' && def.info.usage?.error) {
+      card.appendChild(el('div', { class: 'prof-note', role: 'status', text: def.info.usage.error }));
+    }
+    const btnRow = el('div', { class: 'btn-row' });
+    if (def.key === 'kiro') {
+      const btnBuilder = el('button', { class: 'primary sm', text: logged ? 'Builder ID' : 'Login Builder ID' });
+      btnBuilder.onclick = () => startAuth('kiro', 'builder');
+      btnRow.appendChild(btnBuilder);
+
+      const btnGoogle = el('button', { class: 'sm', text: 'Google' });
+      btnGoogle.onclick = () => startAuth('kiro', 'google');
+      btnRow.appendChild(btnGoogle);
+
+      const btnGithub = el('button', { class: 'sm', text: 'GitHub' });
+      btnGithub.onclick = () => startAuth('kiro', 'github');
+      btnRow.appendChild(btnGithub);
+
+      if (logged) {
+        const btnUsage = el('button', { class: 'sm', text: 'Cek Kuota' });
+        btnUsage.onclick = async () => {
+          btnUsage.disabled = true;
+          btnUsage.textContent = 'Mengecek...';
+          try {
+            await loadUsage(key, true);
+          } catch (e) { toast(e.message); }
+          finally { btnUsage.disabled = false; btnUsage.textContent = 'Cek Kuota'; }
+        };
+        btnRow.appendChild(btnUsage);
+      }
+    } else {
+      const btnLogin = el('button', {
+        class: 'primary sm',
+        text: logged ? 'Login Akun Baru' : 'Login Sekarang',
+      });
+      btnLogin.onclick = () => startAuth(def.key);
+      btnRow.appendChild(btnLogin);
+
+      if (['agy', 'claude'].includes(def.key) && logged) {
+        const btnUsage = el('button', { class: 'sm', text: 'Cek Kuota' });
+        btnUsage.onclick = async () => {
+          btnUsage.disabled = true;
+          btnUsage.textContent = 'Mengecek...';
+          try {
+            await loadUsage(key, true);
+          } catch (e) { toast(e.message); }
+          finally { btnUsage.disabled = false; btnUsage.textContent = 'Cek Kuota'; }
+        };
+        btnRow.appendChild(btnUsage);
+      }
+    }
+
+    if (logged) {
+      const btnOut = el('button', { class: 'sm danger', text: 'Logout' });
+      btnOut.onclick = async () => {
+        try {
+          await apiPost('/api/auth/logout', { tool: def.key });
+          toast(`Logout ${def.title} selesai`);
+          refreshAll();
+        } catch (e) { toast(e.message); }
+      };
+      btnRow.appendChild(btnOut);
+    }
+    card.appendChild(btnRow);
+
+    if (def.key === 'agy' && def.info.autoswitch) {
+      const as = def.info.autoswitch;
+      const asEnabled = !!as.enabled;
+      const asAutoResume = !!as.auto_resume;
+      const asThreshold = Number(as.threshold_pct ?? 5);
+      const cds = as.cooldowns || {};
+      const cdCount = Object.keys(cds).length;
+
+      const btnToggle = el('button', {
+        class: asEnabled ? 'sm' : 'primary sm',
+        text: asEnabled ? 'Matikan' : 'Aktifkan',
+      });
+      btnToggle.onclick = async () => {
+        btnToggle.disabled = true;
+        try {
+          await apiPost('/api/auth/agy/autoswitch/config', { enabled: !asEnabled });
+          toast(`Auto-Switch AGY ${!asEnabled ? 'diaktifkan' : 'dimatikan'}`);
+          await refreshAll();
+        } catch (e) { toast(e.message); }
+        finally { btnToggle.disabled = false; }
+      };
+
+      const selThresh = el('select', {
+        class: 'sm',
+        'aria-label': 'Ambang auto-switch kuota AGY',
+        style: 'background:var(--surface-2);color:var(--text-1);border:1px solid var(--border);border-radius:7px;padding:4px 8px;font-size:12px;height:28px;',
+      }, [
+        el('option', { value: '5', text: 'Ambang <= 5% + 429' }),
+        el('option', { value: '0', text: 'Saat 429 / 0% saja' }),
+        el('option', { value: '10', text: 'Ambang <= 10% + 429' }),
+      ]);
+      selThresh.value = String([0, 5, 10].includes(asThreshold) ? asThreshold : 5);
+      selThresh.onchange = async () => {
+        try {
+          await apiPost('/api/auth/agy/autoswitch/config', { threshold_pct: Number(selThresh.value) });
+          toast(`Ambang Auto-Switch diubah ke <= ${selThresh.value}%`);
+          await refreshAll();
+        } catch (e) { toast(e.message); }
+      };
+
+      const btnResume = el('button', {
+        class: 'sm',
+        text: asAutoResume ? 'Auto-lanjutkan: ON' : 'Auto-lanjutkan: OFF',
+        title: 'Otomatis kirim "lanjutkan" 1x ke tab agent AGY yang baru kena error 429 setelah pindah akun',
+      });
+      btnResume.onclick = async () => {
+        btnResume.disabled = true;
+        try {
+          await apiPost('/api/auth/agy/autoswitch/config', { auto_resume: !asAutoResume });
+          toast(`Auto-kirim "lanjutkan" ${!asAutoResume ? 'aktif' : 'nonaktif'}`);
+          await refreshAll();
+        } catch (e) { toast(e.message); }
+        finally { btnResume.disabled = false; }
+      };
+
+      const btnRotate = el('button', {
+        class: 'sm',
+        text: 'Rotasi Sekarang',
+        title: 'Pindah manual ke profil AGY unified lain yang masih punya kuota + recycle agy acp',
+      });
+      btnRotate.onclick = async () => {
+        btnRotate.disabled = true;
+        btnRotate.textContent = 'Merotasi...';
+        try {
+          const r = await apiPost('/api/auth/agy/autoswitch/run', { force_rotate: true });
+          toast((r && r.result && r.result.message) || 'Rotasi AGY selesai');
+          await refreshAll();
+        } catch (e) { toast(e.message); }
+        finally { btnRotate.disabled = false; btnRotate.textContent = 'Rotasi Sekarang'; }
+      };
+
+      const ctrlRow = [selThresh, btnResume, btnRotate];
+      if (cdCount > 0) {
+        const btnClearCd = el('button', { class: 'sm ghost', text: `Reset Cooldown (${cdCount})` });
+        btnClearCd.onclick = async () => {
+          btnClearCd.disabled = true;
+          try {
+            await apiPost('/api/auth/agy/autoswitch/clear-cooldown', {});
+            toast('Semua cooldown AGY direset');
+            await refreshAll();
+          } catch (e) { toast(e.message); }
+          finally { btnClearCd.disabled = false; }
+        };
+        ctrlRow.push(btnClearCd);
+      }
+
+      const asChildren = [
+        el('div', { class: 'quota-head' }, [
+          el('div', { class: 'btn-row', style: 'gap:6px;' }, [
+            el('span', { text: 'Auto-Switch Kuota' }),
+            makeBadge(asEnabled ? 'ok' : '', asEnabled ? 'Aktif' : 'Nonaktif', asEnabled),
+          ]),
+          btnToggle,
+        ]),
+        el('div', { class: 'btn-row', style: 'margin-top:6px;gap:6px;' }, ctrlRow),
+      ];
+
+      if (as.last_status) {
+        asChildren.push(el('div', { class: 'prof-note', style: 'margin-top:6px;line-height:1.4;', text: as.last_status }));
+      }
+      const hist = as.history || [];
+      if (hist.length) {
+        const lastH = hist[hist.length - 1];
+        asChildren.push(el('div', {
+          class: 'prof-note',
+          style: 'margin-top:3px;color:var(--text-2);',
+          text: `Terakhir (${formatTime(lastH.at)}): ${lastH.detail || `${lastH.from_email} -> ${lastH.to_profile}`}`,
+        }));
+      }
+      card.appendChild(el('div', { class: 'quota-box', id: 'agy-autoswitch-box' }, asChildren));
+    }
+
+    const profiles = def.info.profiles || [];
+    const profBox = el('div', { class: 'profiles' }, [
+      el('div', { class: 'profiles-head' }, [
+        el('span', { text: 'Profil Tersimpan' }),
+        el('span', { class: 'mono', text: String(profiles.length) }),
+      ]),
+    ]);
+
+    const profInput = el('input', {
+      type: 'text',
+      placeholder: 'Nama profil (mis. utama)',
+      'aria-label': `Nama profil baru untuk ${def.title}`,
+    });
+    profInput.value = oldInput?.value || '';
+    profInput.maxLength = 40;
+    const btnSave = el('button', { class: 'sm', text: 'Simpan' });
+    const doSave = async () => {
+      const name = profInput.value.trim();
+      if (!name) return toast('Isi nama profil dulu (huruf/angka/-/_)');
+      if (btnSave.disabled) return;
+      await changeProfile(key, 'save', name, btnSave);
+    };
+    btnSave.onclick = doSave;
+    profInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') doSave(); });
+    profBox.appendChild(el('div', { class: 'profile-form' }, [profInput, btnSave]));
+
+    if (def.key === 'agy') {
+      profBox.appendChild(el('div', { class: 'prof-note', text: 'Profil tersimpan otomatis saat login. Hapus mengeluarkan profil dari daftar dan mempertahankan sesi aktif.' }));
+    }
+    if (def.key === 'kiro') {
+      profBox.appendChild(el('div', { class: 'prof-note', text: 'Profil tersimpan otomatis saat login. Hapus mengeluarkan profil dari daftar dan mempertahankan sesi aktif.' }));
+    }
+
+    if (profiles.length) {
+      const listEl = el('div', { class: 'prof-list' });
+      for (const pr of profiles) {
+        const rowBtns = [];
+        if (def.key === 'agy' && pr.legacy) {
+          const lb = makeBadge('warn', 'Lama', false);
+          lb.title = 'Token format lama (sebelum agy unified) — perlu login ulang 1x lewat Login Akun Baru';
+          rowBtns.push(lb);
+        }
+        if (def.key === 'agy' && def.info.autoswitch && def.info.autoswitch.cooldowns && pr.email) {
+          const cd = def.info.autoswitch.cooldowns[String(pr.email).toLowerCase()];
+          if (cd && cd.until) {
+            const cb = makeBadge('warn', 'Cooldown', false);
+            cb.title = `${formatResetEta(cd.until)} (${cd.reason || 'quota'})`;
+            rowBtns.push(cb);
+          }
+        }
+        if (pr.is_active) {
+          rowBtns.push(makeBadge(needsRelogin ? 'warn' : 'ok', needsRelogin ? 'Relogin' : 'Aktif', true));
+        } else {
+          const btnUse = el('button', { class: 'sm', text: 'Pakai' });
+          btnUse.onclick = () => changeProfile(key, 'switch', pr.name, btnUse);
+          rowBtns.push(btnUse);
+        }
+        const btnDel = el('button', { class: 'sm danger', text: 'Hapus' });
+        btnDel.setAttribute('aria-label', 'Hapus profil ' + pr.name);
+        btnDel.onclick = () => changeProfile(key, 'delete', pr.name, btnDel);
+        rowBtns.push(btnDel);
+        listEl.appendChild(el('div', { class: 'prof-item' }, [
+          el('span', { class: 'prof-item-name', title: pr.email || pr.name, text: pr.email ? `${pr.name} · ${pr.email}` : pr.name }),
+          el('div', { class: 'btn-row', style: 'flex-wrap:nowrap;gap:5px;' }, rowBtns),
+        ]));
+      }
+      profBox.appendChild(listEl);
+    } else {
+      profBox.appendChild(el('div', { class: 'prof-empty', text: 'Belum ada profil tersimpan.' }));
+    }
+
+    card.appendChild(profBox);
+    old.replaceWith(card);
+    if (editing) {
+      profInput.focus({ preventScroll: true });
+      profInput.setSelectionRange(oldInput.selectionStart, oldInput.selectionEnd);
+    }
+  }
+
+}
+
+function renderRouter(r9) {
+  const metaProv = (r9.providers || []).find(p => p.prefix === 'ma' || /meta/i.test(p.label || ''));
+  const metaActive = metaProv ? metaProv.active : (r9.meta_audit ? r9.meta_audit.active_after : '—');
+  const metaDisabled = metaProv ? metaProv.disabled : 0;
+  document.getElementById('kpi-meta').textContent = `${metaActive} Aktif`;
+  document.getElementById('kpi-meta-sub').textContent = `${metaDisabled} key nonaktif · 9Router ${r9.health ? 'OK' : 'Offline'}`;
+  document.getElementById('nav-count-r9').textContent = String(metaActive);
+
+  // Meta audit summary, schedule & backups
+  const ma = r9.meta_audit;
+  const pillsEl = document.getElementById('meta-audit-pills');
+  pillsEl.replaceChildren();
+  if (ma) {
+    document.getElementById('meta-audit-summary').textContent =
+      `Audit terakhir pada ${formatTime(ma.checked_at)} (${ma.duration_seconds ? ma.duration_seconds + ' dtk' : 'selesai'}).`;
+    const cls = ma.classifications || {};
+    pillsEl.appendChild(el('div', { class: 'stat-pill' }, [
+      el('span', { class: 'dot ok' }),
+      'Sehat: ',
+      el('strong', { text: String(cls.healthy ?? ma.active_after ?? 0) }),
+    ]));
+    if (cls.dead_billing !== undefined) {
+      pillsEl.appendChild(el('div', { class: 'stat-pill' }, [
+        el('span', { class: 'dot err' }),
+        'Billing 402: ',
+        el('strong', { text: String(cls.dead_billing) }),
+      ]));
+    }
+    pillsEl.appendChild(el('div', { class: 'stat-pill' }, [
+      'Dinonaktifkan: ',
+      el('strong', { text: String(ma.disabled_applied || 0) }),
+    ]));
+    for (const [k, v] of Object.entries(cls)) {
+      if (k === 'healthy' || k === 'dead_billing') continue;
+      pillsEl.appendChild(el('div', { class: 'stat-pill' }, [
+        `${k}: `,
+        el('strong', { text: String(v) }),
+      ]));
+    }
+  } else {
+    document.getElementById('meta-audit-summary').textContent = 'Belum ada riwayat audit key Meta.';
+  }
+
+  const sched = r9.auto_audit || {};
+  const schedBadge = document.getElementById('meta-sched-badge');
+  schedBadge.className = 'badge ' + (sched.enabled ? 'ok' : 'warn');
+  schedBadge.textContent = sched.enabled ? 'Auto-Audit Aktif' : 'Auto-Audit Nonaktif';
+  document.getElementById('meta-sched-text').textContent = sched.enabled
+    ? `${sched.schedule_label || 'Harian 03:00 WIB'}${sched.next_run ? ' · Berikutnya: ' + sched.next_run : ''}`
+    : 'Jadwal otomatis dimatikan. Jalankan audit manual atau aktifkan kembali.';
+  const schedBtn = document.getElementById('btn-meta-schedule');
+  schedBtn.textContent = sched.enabled ? 'Matikan Jadwal' : 'Aktifkan Jadwal';
+  schedBtn.disabled = false;
+  schedBtn.dataset.nextEnabled = sched.enabled ? '0' : '1';
+
+  renderBackupsList(r9.backups || []);
+  renderProvidersTable(r9.providers || [], document.getElementById('r9-search').value);
+
+}
+
+function renderProviders(providers) {
+  const ppBody = document.getElementById('paseo-prov-body');
+  ppBody.replaceChildren();
+  for (const pr of providers) {
+    const tone = pr.status === 'available' ? 'ok' : (pr.status === 'error' ? 'err' : 'warn');
+    const shortMode = formatMode(pr.default_mode);
+    ppBody.appendChild(el('tr', {}, [
+      el('td', {}, [
+        el('span', { class: 'cell-main', text: pr.label || pr.provider }),
+        el('span', { class: 'cell-sub', text: pr.provider }),
+      ]),
+      el('td', {}, [makeBadge(tone, pr.status || '—', true)]),
+      el('td', { class: 'mono', title: pr.default_mode || '', text: shortMode }),
+    ]));
+  }
+
+  if (!providers.length) showTableMessage('paseo-prov-body', 'Data provider belum tersedia.');
+}
+
+function renderUpdates() {
+  const body = document.getElementById('updates-body');
+  body.replaceChildren();
+  const versions = (lastStatus && lastStatus.versions) || {};
+  const instMap = (lastStatus && lastStatus.installed_versions) || {};
+  const checked = (lastUpdates && lastUpdates.tools) || {};
+  const names = {
+    '9router': { label: '9Router', sub: 'Proxy & provider pool' },
+    'paseo': { label: 'Paseo CLI', sub: 'Agent daemon host OCI' },
+    'codex': { label: 'Codex CLI', sub: 'OpenAI Codex CLI' },
+    'claude': { label: 'Claude Code', sub: 'Anthropic CLI' },
+    'opencode': { label: 'OpenCode CLI', sub: 'Multi-provider coding agent' },
+    'agy': { label: 'Antigravity CLI', sub: 'agy CLI-only (tanpa Desktop)' },
+    'cmd': { label: 'Command Code', sub: 'Command Code CLI' },
+  };
+  let availCount = 0;
+  let failedCount = 0;
+  for (const [key, meta] of Object.entries(names)) {
+    const cur = versions[key] || checked[key]?.installed || '—';
+    const lat = (checked[key] && checked[key].latest) || 'Belum dicek';
+    const failed = checked[key] && [cur, lat].some(v => !/^\d+\.\d+\.\d+(?:-[\w.-]+)?$/.test(v));
+    if (failed) failedCount++;
+    const avail = !failed && !!checked[key]?.update_available;
+    if (avail) availCount++;
+    const badge = !checked[key]
+      ? makeBadge('', 'Belum Dicek', false)
+      : failed ? makeBadge('err', 'Gagal dicek', true)
+      : (avail ? makeBadge('warn', 'Ada Update', true) : makeBadge('ok', 'Terbaru', true));
+
+    const inst = instMap[key] || {};
+    const otherVers = (inst.versions || []).filter(v => v !== (inst.active || cur));
+    let rollbackCell;
+    if (inst.rollback_supported && otherVers.length > 0) {
+      const sel = el('select', { class: 'compact', 'aria-label': `Pilih versi rollback ${meta.label}` });
+      for (const v of otherVers) {
+        sel.appendChild(el('option', { value: v, text: v }));
+      }
+      const btnRb = el('button', { class: 'ghost sm', text: 'Rollback' });
+      btnRb.onclick = async () => {
+        const ver = sel.value;
+        if (!window.confirm(`Rollback ${meta.label} ke versi ${ver}?`)) return;
+        try {
+          const res = await apiPost('/api/updates/rollback', { tool: key, version: ver });
+          watchJob(res.job_id);
+        } catch (e) { toast(e.message); }
+      };
+      rollbackCell = el('td', {}, [el('div', { class: 'btn-row', style: 'flex-wrap:nowrap;gap:5px;' }, [sel, btnRb])]);
+    } else {
+      rollbackCell = el('td', { class: 'mono', style: 'color:var(--text-3);', text: '—' });
+    }
+
+    const btn = el('button', {
+      class: avail ? 'primary sm' : 'sm',
+      text: avail ? 'Update' : 'Reinstall',
+    });
+    btn.onclick = async () => {
+      try { const res = await apiPost('/api/updates/run', { tool: key }); watchJob(res.job_id); }
+      catch (e) { toast(e.message); }
+    };
+
+    body.appendChild(el('tr', {}, [
+      el('td', {}, [
+        el('span', { class: 'cell-main', text: meta.label }),
+        el('span', { class: 'cell-sub', text: meta.sub }),
+      ]),
+      el('td', { class: 'mono', text: cur }),
+      el('td', { class: 'mono', style: avail ? 'color:var(--warn-fg);font-weight:600;' : 'color:var(--text-2);', text: lat }),
+      el('td', {}, [badge]),
+      rollbackCell,
+      el('td', { class: 'right' }, [btn]),
+    ]));
+  }
+  const navUpdates = document.getElementById('nav-count-updates');
+  if (lastUpdates) {
+    navUpdates.textContent = availCount ? `${availCount} baru` : (failedCount ? 'Periksa' : 'OK');
+  } else {
+    navUpdates.textContent = String(Object.keys(names).length);
+  }
+}
+
+async function loadServiceLogs(unit) {
+  const request = ++logRequest;
+  currentLogUnit = unit;
+  const box = document.getElementById('svc-log-box');
+  box.classList.add('open');
+  document.getElementById('svc-log-title').textContent = `Log · ${SERVICE_LABELS[unit] || unit} (${unit})`;
+  document.getElementById('svc-log-time').textContent = 'Memuat...';
+  document.getElementById('svc-log-pre').textContent = 'Mengambil 100 baris journalctl terakhir...';
+  try {
+    const res = await apiGet('/api/service/logs?unit=' + encodeURIComponent(unit));
+    if (request !== logRequest) return;
+    document.getElementById('svc-log-time').textContent = formatTime(res.fetched_at);
+    const pre = document.getElementById('svc-log-pre');
+    pre.textContent = res.logs || '(Kosong)';
+    pre.scrollTop = pre.scrollHeight;
+  } catch (e) {
+    if (request !== logRequest) return;
+    document.getElementById('svc-log-time').textContent = 'Error';
+    document.getElementById('svc-log-pre').textContent = e.message;
+  }
+}
+
+async function runSmokeTests(btn) {
+  const orig = btn.textContent;
+  btn.disabled = true;
+  btn.textContent = 'Menguji...';
+  document.getElementById('smoke-summary').textContent = 'Menjalankan 4 probe paralel langsung dari OCI...';
+  try {
+    const res = await apiPost('/api/smoke/run');
+    const grid = document.getElementById('smoke-grid');
+    grid.replaceChildren();
+    for (const item of (res.results || [])) {
+      const tone = item.ok ? 'ok' : 'err';
+      const statusTxt = item.ok ? `${item.latency_ms} ms` : `HTTP ${item.http_status || 'ERR'}`;
+      grid.appendChild(el('div', { class: 'smoke-tile' }, [
+        el('div', { class: 'smoke-tile-top' }, [
+          el('span', { class: 'smoke-tile-title', text: item.label }),
+          makeBadge(tone, statusTxt, true),
+        ]),
+        el('div', { class: 'smoke-tile-detail', title: item.detail || '', text: item.detail || '—' }),
+      ]));
+    }
+    document.getElementById('smoke-summary').textContent =
+      `Smoke test selesai pada ${formatTime(res.ran_at)} — ${res.all_ok ? 'Semua jalur sehat.' : 'Ada jalur yang gagal, periksa detail di bawah.'}`;
+    toast(res.all_ok ? 'Smoke test: semua jalur sehat' : 'Smoke test selesai dengan peringatan');
+  } catch (e) {
+    toast('Smoke test gagal: ' + e.message);
+  } finally {
+    btn.disabled = false;
+    btn.textContent = orig;
+  }
+}
+
+async function watchJob(jobId) {
+  activeJobId = jobId;
+  const box = document.getElementById('job-box');
+  box.classList.add('open');
+  clearTimeout(jobTimer);
+  document.getElementById('job-title').textContent = 'Memuat tugas…';
+  document.getElementById('job-log').textContent = '';
+  document.getElementById('job-status').textContent = 'Menunggu';
+  const poll = async () => {
+    try {
+      const j = await apiGet('/api/jobs/' + encodeURIComponent(jobId));
+      if (activeJobId !== jobId) return;
+      document.getElementById('job-title').textContent = j.title;
+      const st = document.getElementById('job-status');
+      st.textContent = j.status;
+      st.className = 'badge ' + (j.status === 'done' ? 'ok' : (j.status === 'failed' ? 'err' : 'warn'));
+      const pre = document.getElementById('job-log');
+      pre.textContent = stripAnsi((j.logs || []).join('\n'));
+      pre.scrollTop = pre.scrollHeight;
+      if (j.status === 'running') {
+        jobTimer = setTimeout(poll, 1200);
+      } else {
+        activeJobId = null;
+        lastUpdates = null;
+        refreshAll();
+      }
+    } catch (e) {
+      if (activeJobId !== jobId) return;
+      document.getElementById('job-status').textContent = 'Koneksi terputus, mencoba lagi…';
+      jobTimer = setTimeout(poll, 3000);
+    }
+  };
+  await poll();
+}
+
+async function startAuth(tool, method = '') {
+  const modal = document.getElementById('auth-modal');
+  modal.classList.add('open');
+  latestDeviceCode = '';
+  const kiroLabel = method === 'google' ? 'Google' : (method === 'github' ? 'GitHub' : 'Builder ID');
+  const titleLabel = tool === 'tailscale'
+    ? 'Hubungkan Tailscale (OCI)'
+    : (tool === 'github'
+      ? 'Login GitHub CLI & Daftar SSH Key'
+      : (tool === 'aws'
+        ? 'Login AWS CLI (--remote)'
+        : (tool === 'kiro'
+          ? `Login Kiro CLI · ${kiroLabel}`
+          : `Login / Ganti Akun · ${tool.toUpperCase()}`)));
+  document.getElementById('modal-title').textContent = titleLabel;
+  document.getElementById('modal-hint').textContent = 'Memulai sesi login interaktif di OCI...';
+  document.getElementById('modal-links').replaceChildren();
+  document.getElementById('modal-code-wrap').style.display = 'none';
+  document.getElementById('modal-code').textContent = '';
+  document.getElementById('modal-code').style.display = 'none';
+  document.getElementById('modal-input-row').style.display = (tool === 'agy' || tool === 'claude' || tool === 'aws') ? 'flex' : 'none';
+  document.getElementById('auth-code-input').value = '';
+  document.getElementById('modal-output').textContent = 'Menghubungkan PTY ke OCI...';
+  const cancelBtn = document.getElementById('btn-auth-cancel');
+  cancelBtn.className = 'sm danger';
+  cancelBtn.textContent = 'Tutup / Batal';
+  try {
+    const snap = await apiPost('/api/auth/start', method ? { tool, method } : { tool });
+    if (!modal.classList.contains('open')) return;
+    renderAuthModal(snap);
+    if (authTimer) clearInterval(authTimer);
+    let checking = false;
+    const timer = setInterval(async () => {
+      if (checking) return;
+      checking = true;
+      try {
+        const s = await apiGet('/api/auth/session');
+        if (authTimer !== timer) return;
+        renderAuthModal(s);
+        if (!s.active || !s.running) {
+          clearInterval(timer);
+          authTimer = null;
+          refreshAll();
+        }
+      } catch (e) {
+        if (authTimer === timer) toast(e.message);
+      } finally {
+        checking = false;
+      }
+    }, 1000);
+    authTimer = timer;
+  } catch (e) {
+    document.getElementById('modal-output').textContent = e.message;
+    document.getElementById('modal-hint').textContent = 'Sesi login gagal dimulai.';
+    toast(e.message);
+  }
+}
+
+function renderAuthModal(s) {
+  const cleanOut = stripAnsi(s.output || '').trim();
+  document.getElementById('modal-output').textContent = cleanOut || 'Menunggu output CLI...';
+
+  const linksEl = document.getElementById('modal-links');
+  linksEl.replaceChildren();
+  for (const u of (s.urls || [])) {
+    let labelHost = u;
+    try { labelHost = new URL(u).hostname + new URL(u).pathname; } catch {}
+    linksEl.appendChild(el('a', { class: 'oauth-link-card', href: u, target: '_blank', rel: 'noopener' }, [
+      el('span', { class: 'oauth-url', title: u, text: labelHost }),
+      el('span', { class: 'oauth-cta', text: 'Buka URL Login ↗' }),
+    ]));
+  }
+
+  const codeWrap = document.getElementById('modal-code-wrap');
+  const codeBox = document.getElementById('modal-code');
+  if (s.device_codes && s.device_codes.length) {
+    latestDeviceCode = s.device_codes[0];
+    codeWrap.style.display = 'flex';
+    codeBox.style.display = 'block';
+    codeBox.textContent = latestDeviceCode;
+  } else {
+    latestDeviceCode = '';
+    codeWrap.style.display = 'none';
+    codeBox.style.display = 'none';
+    codeBox.textContent = '';
+  }
+
+  const hint = document.getElementById('modal-hint');
+  const cancelBtn = document.getElementById('btn-auth-cancel');
+  if (!s.running && s.exit_code === 0) {
+    hint.textContent = s.tool === 'tailscale'
+      ? 'Tailscale terhubung & Serve aktif! Klik Selesai & Tutup.'
+      : (s.tool === 'github'
+        ? 'GitHub terhubung & SSH key OCI selesai didaftarkan! Klik Selesai & Tutup.'
+        : (s.tool === 'aws'
+          ? 'AWS CLI terhubung pada profil default! Klik Selesai & Tutup.'
+          : (s.tool === 'kiro'
+            ? 'Kiro CLI terhubung & provider kiro di Paseo otomatis disegarkan! Klik Selesai & Tutup.'
+            : 'Login berhasil & Paseo otomatis disegarkan! Klik Selesai & Tutup.')));
+    linksEl.replaceChildren();
+    document.getElementById('modal-input-row').style.display = 'none';
+    codeWrap.style.display = 'none';
+    cancelBtn.className = 'sm primary';
+    cancelBtn.textContent = 'Selesai & Tutup';
+  } else if (!s.running && s.exit_code !== null) {
+    hint.textContent = `Sesi berakhir (exit_code=${s.exit_code}).`;
+  } else if (s.tool === 'tailscale') {
+    hint.textContent = 'Buka link Tailscale di atas, setujui login di browser, lalu tunggu otomatis terhubung & mengaktifkan Serve.';
+  } else if (s.tool === 'aws') {
+    hint.textContent = 'Buka link AWS Console di atas, selesaikan login di browser, lalu salin authorization code dan tempel di kotak bawah.';
+  } else if (s.tool === 'kiro') {
+    hint.textContent = 'Buka link login Kiro di atas, konfirmasi kode device di browser, lalu tunggu otomatis terhubung & menyegarkan provider kiro di Paseo.';
+  } else if (s.tool === 'github') {
+    hint.textContent = 'Salin kode device di atas, buka github.com/login/device di browser, lalu tunggu otomatis terhubung & mendaftarkan SSH key OCI.';
+  } else if (s.tool === 'codex') {
+    hint.textContent = 'Buka link di atas pada browser, masukkan kode device, lalu tunggu konfirmasi otomatis.';
+  } else {
+    hint.textContent = 'Buka link login di atas, selesaikan autentikasi resmi, lalu tempel kode callback di kotak bawah.';
+  }
+}
+
+async function cancelAuthModal(button) {
+  if (button) button.disabled = true;
+  try {
+    await apiPost('/api/auth/cancel');
+    if (authTimer) { clearInterval(authTimer); authTimer = null; }
+    latestDeviceCode = '';
+    document.getElementById('auth-modal').classList.remove('open');
+    document.getElementById('modal-links').replaceChildren();
+    document.getElementById('modal-code-wrap').style.display = 'none';
+    document.getElementById('modal-code').textContent = '';
+    document.getElementById('modal-code').style.display = 'none';
+    document.getElementById('modal-output').textContent = '';
+    document.getElementById('auth-code-input').value = '';
+    refreshAll();
+  } catch (e) {
+    toast(e.message);
+  } finally {
+    if (button) button.disabled = false;
+  }
+}
+
+function showTableMessage(id, message) {
+  const body = document.getElementById(id);
+  body.replaceChildren(el('tr', {}, [el('td', { colspan: 6, text: message })]));
+}
+
+const tables = { providers: 'paseo-prov-body', updates: 'updates-body', system: 'services-body' };
+const revisions = new Map();
+
+function loadSection(key, fresh = false) {
+  if (mutations.has(key)) return;
+  if (!fresh && pending.has(key)) return pending.get(key);
+  const revision = (revisions.get(key) || 0) + 1;
+  revisions.set(key, revision);
+  if (tables[key] && !lastStatus[key]) showTableMessage(tables[key], 'Memuat…');
+  const request = apiGet('/api/status/' + key).then(({ data, timestamp }) => {
+    if (revision !== revisions.get(key)) return;
+    if (cliKeys.includes(key)) {
+      const previous = lastStatus.auth[key];
+      if (data.email && previous?.email === data.email && previous.usage) data.usage = previous.usage;
+      data.loadingUsage = !!(data.logged_in && data.email && ['agy', 'kiro', 'claude'].includes(key));
+      lastStatus.auth[key] = data;
+      renderCli(key);
+      if (data.loadingUsage) loadUsage(key);
+      return;
+    }
+    lastStatus[key] = data;
+    if (key === 'updates') {
+      Object.assign(lastStatus, data);
+      renderUpdates();
+    } else if (key === 'system') renderSystem(data, timestamp);
+    else if (key === 'router9') renderRouter(data);
+    else if (key === 'providers') renderProviders(data);
+    else if (key === 'github') renderGithubCard(data);
+    else if (key === 'aws') renderAwsCard(data);
+  }).catch(error => {
+    if (revision !== revisions.get(key)) return;
+    const message = 'Gagal memuat ' + key + '. Klik Refresh untuk mencoba lagi.';
+    if (tables[key] && !lastStatus[key]) showTableMessage(tables[key], message);
+    if (cliKeys.includes(key) && !lastStatus.auth[key]) {
+      const card = document.querySelector('[data-tool="' + key + '"]');
+      card.removeAttribute('aria-busy');
+      card.textContent = message;
+    }
+    const label = { github: 'gh-badge', aws: 'aws-badge', router9: 'meta-audit-summary' }[key];
+    if (label) document.getElementById(label).textContent = message;
+    toast(key + ' · ' + error.message);
+  }).finally(() => {
+    if (pending.get(key) === request) pending.delete(key);
+  });
+  pending.set(key, request);
+  return request;
+}
+
+async function loadUsage(key, force = false) {
+  const info = lastStatus.auth[key];
+  const usageKey = key + '-usage';
+  let probe = pending.get(usageKey);
+  if (!probe || force || probe.email !== info.email) {
+    probe = { email: info.email, result: apiGet('/api/auth/' + key + '/usage' + (force ? '?force=1' : '')) };
+    pending.set(usageKey, probe);
+  }
+  try {
+    const result = await probe.result;
+    if (pending.get(usageKey) !== probe) return;
+    const current = lastStatus.auth[key];
+    if (current.email !== probe.email) return;
+    if (result.email !== current.email) {
+      loadSection(key, true);
+      return;
+    }
+    current.usage = result.usage;
+    if (key === 'agy') current.needs_relogin = !current.unified || !!result.usage?.needs_relogin;
+    if (force) toast(result.usage?.items?.length && !result.usage.stale ? 'Kuota diperbarui' : 'Kuota terbaru belum tersedia');
+  } catch (error) {
+    if (pending.get(usageKey) !== probe) return;
+    const current = lastStatus.auth[key];
+    if (current.email === probe.email) current.usage = { ...current.usage, stale: true, error: 'Gagal memuat kuota. Klik Cek Kuota untuk mencoba lagi.' };
+  } finally {
+    if (pending.get(usageKey) === probe) {
+      pending.delete(usageKey);
+      lastStatus.auth[key].loadingUsage = false;
+      if (!mutations.has(key)) renderCli(key);
+    }
+  }
+}
+
+async function changeProfile(key, action, name, button) {
+  if (mutations.has(key)) return;
+  const card = button.closest('.auth-card');
+  const input = card.querySelector('input');
+  mutations.add(key);
+  revisions.set(key, (revisions.get(key) || 0) + 1);
+  const label = button.textContent;
+  const controls = card.querySelectorAll('button:enabled, select:enabled, input:enabled');
+  controls.forEach(control => control.disabled = true);
+  button.textContent = { save: 'Menyimpan…', switch: 'Beralih…', delete: 'Menghapus…' }[action];
+  let success = false;
+  try {
+    const result = await apiPost('/api/auth/profile/' + action, { tool: key, name });
+    if (!result?.ok) throw new Error('Perubahan profil belum dikonfirmasi server.');
+    success = true;
+    const info = lastStatus.auth[key];
+    if (action === 'delete') {
+      const active = info.profiles.find(p => p.name === name)?.is_active;
+      info.profiles = info.profiles.filter(p => p.name !== name);
+      renderCli(key);
+      toast('Profil ' + name + ' dihapus.' + (active ? ' Sesi CLI masih aktif.' : ''));
+    } else if (action === 'save') {
+      input.value = '';
+      toast('Profil ' + name + ' disimpan');
+    } else {
+      toast('Berpindah ke profil ' + name);
+    }
+  } catch (e) {
+    toast(e.message);
+  } finally {
+    mutations.delete(key);
+    controls.forEach(control => control.disabled = false);
+    button.textContent = label;
+    if (success) await loadSection(key, true);
+    else renderCli(key);
+    const nextCard = document.querySelector('[data-tool="' + key + '"]');
+    if (document.activeElement === document.body) nextCard.querySelector('input')?.focus({ preventScroll: true });
+  }
+}
+
+let refreshPromise = null;
+
+function refreshAll(manual = false) {
+  if (manual && refreshPromise) return refreshPromise;
+  const icon = document.getElementById('icon-refresh');
+  icon.classList.add('spin');
+  const sections = [...cliKeys, 'system', 'router9', 'github', 'aws'];
+  if (lastStatus.updates || document.querySelector('#tab-updates.active')) sections.push('updates');
+  if (lastStatus.providers || document.querySelector('#tab-services.active')) sections.push('providers');
+  const task = Promise.all(sections.map(key => loadSection(key, !manual))).finally(() => {
+    if (refreshPromise !== task) return;
+    icon.classList.remove('spin');
+    refreshPromise = null;
+  });
+  refreshPromise = task;
+  return task;
+}
+
+function selectTab(tabKey) {
+  document.querySelectorAll('nav.tabs button').forEach(b => {
+    const active = b.dataset.tab === tabKey;
+    b.classList.toggle('active', active);
+    b.tabIndex = active ? 0 : -1;
+    b.setAttribute('aria-selected', active ? 'true' : 'false');
+  });
+  document.querySelectorAll('section.tab').forEach(s => {
+    s.classList.toggle('active', s.id === 'tab-' + tabKey);
+  });
+  const extra = { updates: 'updates', services: 'providers' }[tabKey];
+  if (extra && !lastStatus[extra]) loadSection(extra);
+  const meta = TAB_META[tabKey];
+  if (meta) {
+    document.getElementById('page-title').textContent = meta.title;
+    document.getElementById('page-desc').textContent = meta.desc;
+  }
+}
+
+document.querySelectorAll('nav.tabs button').forEach(btn => {
+  btn.onclick = () => selectTab(btn.dataset.tab);
+  btn.setAttribute('aria-controls', 'tab-' + btn.dataset.tab);
+  btn.tabIndex = btn.classList.contains('active') ? 0 : -1;
+  btn.onkeydown = e => {
+    const tabs = Array.from(document.querySelectorAll('nav.tabs button'));
+    const index = tabs.indexOf(btn);
+    const next = { ArrowRight: (index + 1) % tabs.length, ArrowLeft: (index + tabs.length - 1) % tabs.length, Home: 0, End: tabs.length - 1 }[e.key];
+    if (next === undefined) return;
+    e.preventDefault();
+    tabs[next].focus();
+    tabs[next].click();
+  };
+});
+
+document.querySelectorAll('[data-log-unit]').forEach(btn => {
+  btn.onclick = () => loadServiceLogs(btn.dataset.logUnit);
+});
+
+document.getElementById('r9-search').addEventListener('input', (e) => {
+  if (lastStatus && lastStatus.router9) {
+    renderProvidersTable(lastStatus.router9.providers || [], e.target.value);
+  }
+});
+
+document.getElementById('btn-refresh').onclick = () => refreshAll(true);
+
+document.getElementById('btn-reload-paseo').onclick = async (e) => {
+  const b = e.currentTarget;
+  b.disabled = true;
+  try { await apiPost('/api/paseo/reload'); toast('Paseo daemon di-reload'); refreshAll(); }
+  catch (err) { toast(err.message); }
+  finally { b.disabled = false; }
+};
+
+document.getElementById('btn-meta-dry').onclick = async () => {
+  try { const r = await apiPost('/api/meta/audit', { apply: false }); watchJob(r.job_id); }
+  catch (e) { toast(e.message); }
+};
+
+document.getElementById('btn-meta-prune').onclick = async () => {
+  try { const r = await apiPost('/api/meta/audit', { apply: true }); watchJob(r.job_id); }
+  catch (e) { toast(e.message); }
+};
+
+document.getElementById('btn-meta-schedule').onclick = async (e) => {
+  const btn = e.currentTarget;
+  const next = btn.dataset.nextEnabled === '1';
+  btn.disabled = true;
+  try {
+    await apiPost('/api/meta/schedule', { enabled: next });
+    toast(next ? 'Auto-Audit harian diaktifkan' : 'Auto-Audit harian dimatikan');
+    refreshAll();
+  } catch (err) {
+    toast(err.message);
+  } finally {
+    btn.disabled = false;
+  }
+};
+
+document.getElementById('btn-r9-backup').onclick = async (e) => {
+  const btn = e.currentTarget;
+  const orig = btn.textContent;
+  btn.disabled = true;
+  btn.textContent = 'Membackup...';
+  try {
+    const res = await apiPost('/api/router9/backup');
+    toast(`Backup tersimpan: ${res.backup.name} (${res.backup.size_mb} MB)`);
+    renderBackupsList(res.backups || []);
+  } catch (err) {
+    toast(err.message);
+  } finally {
+    btn.disabled = false;
+    btn.textContent = orig;
+  }
+};
+
+async function submitR9Callback() {
+  const input = document.getElementById('r9-callback-input');
+  const val = input.value.trim();
+  if (!val) return toast('Tempel URL callback http://localhost:20128/... dulu');
+  const btn = document.getElementById('btn-r9-callback');
+  btn.disabled = true;
+  try {
+    const res = await apiPost('/api/router9/oauth-callback', { url: val });
+    const box = document.getElementById('r9-callback-result');
+    box.style.display = 'flex';
+    document.getElementById('r9-callback-result-text').textContent = `HTTP ${res.status} · ${res.summary}`;
+    if (res.ok) {
+      input.value = '';
+      toast('Callback diteruskan ke 9Router OCI');
+      refreshAll();
+    } else {
+      toast(`9Router merespons HTTP ${res.status}`);
+    }
+  } catch (err) {
+    toast(err.message);
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+document.getElementById('btn-r9-callback').onclick = submitR9Callback;
+document.getElementById('r9-callback-input').addEventListener('keydown', (e) => {
+  if (e.key === 'Enter') submitR9Callback();
+});
+
+document.getElementById('btn-check-updates').onclick = async (e) => {
+  const btn = e.currentTarget;
+  const orig = btn.textContent;
+  btn.disabled = true;
+  btn.textContent = 'Mengecek...';
+  try {
+    lastUpdates = await apiGet('/api/updates/check?force=1');
+    lastStatus.versions = Object.fromEntries(Object.entries(lastUpdates.tools).map(([k, v]) => [k, v.installed]));
+    renderUpdates();
+    toast(Object.values(lastUpdates.tools).some(t => ['error', 'unknown'].includes(t.latest)) ? 'Sebagian versi gagal dicek.' : 'Pengecekan versi terbaru selesai');
+  } catch (err) {
+    toast(err.message);
+  } finally {
+    btn.disabled = false;
+    btn.textContent = orig;
+  }
+};
+
+document.getElementById('btn-update-all').onclick = async () => {
+  try {
+    const res = await apiPost('/api/updates/run-all');
+    watchJob(res.job_id);
+  } catch (err) {
+    toast(err.message);
+  }
+};
+
+document.getElementById('btn-smoke-run').onclick = (e) => runSmokeTests(e.currentTarget);
+
+document.getElementById('btn-svc-log-refresh').onclick = () => {
+  if (currentLogUnit) loadServiceLogs(currentLogUnit);
+};
+document.getElementById('btn-svc-log-copy').onclick = () => {
+  const txt = document.getElementById('svc-log-pre').textContent || '';
+  if (txt) copyText(txt, 'Log service disalin');
+};
+document.getElementById('btn-svc-log-close').onclick = () => {
+  document.getElementById('svc-log-box').classList.remove('open');
+  logRequest++;
+  currentLogUnit = null;
+};
+
+document.getElementById('btn-copy-log').onclick = () => {
+  const txt = document.getElementById('job-log').textContent || '';
+  if (txt) copyText(txt, 'Log tugas disalin');
+};
+
+document.getElementById('btn-close-log').onclick = () => {
+  document.getElementById('job-box').classList.remove('open');
+  activeJobId = null;
+  clearTimeout(jobTimer);
+};
+
+document.getElementById('btn-copy-code').onclick = () => {
+  if (latestDeviceCode) copyText(latestDeviceCode, 'Kode device disalin');
+};
+
+async function sendAuthCode() {
+  const input = document.getElementById('auth-code-input');
+  const val = input.value.trim();
+  if (!val) return;
+  try {
+    await apiPost('/api/auth/input', { text: val });
+    input.value = '';
+    toast('Kode dikirim ke CLI');
+  } catch (e) { toast(e.message); }
+}
+
+document.getElementById('btn-auth-send').onclick = sendAuthCode;
+document.getElementById('auth-code-input').addEventListener('keydown', (e) => {
+  if (e.key === 'Enter') sendAuthCode();
+});
+
+document.getElementById('btn-auth-cancel').onclick = (event) => {
+  cancelAuthModal(event.currentTarget);
+};
+
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && document.getElementById('auth-modal').classList.contains('open')) {
+    const cancelBtn = document.getElementById('btn-auth-cancel');
+    if (!cancelBtn.disabled) cancelAuthModal(cancelBtn);
+  }
+});
+
+syncDynamicLinks();
+for (const tool of cliKeys) {
+  const card = el('div', { class: 'auth-card', 'data-tool': tool, 'aria-busy': 'true' }, [
+    el('div', { class: 'skeleton', style: 'width:55%' }),
+    el('div', { class: 'skeleton', style: 'width:90%' }),
+    el('div', { class: 'skeleton', style: 'height:48px' }),
+  ]);
+  document.getElementById('auth-grid').appendChild(card);
+}
+refreshAll();
+</script>
+</body>
+</html>

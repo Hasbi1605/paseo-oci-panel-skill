@@ -1,0 +1,45 @@
+Cmnd_Alias PASEO_PANEL_CTL = \
+  /usr/bin/systemctl restart paseo-oci.service, \
+  /usr/bin/systemctl stop paseo-oci.service, \
+  /usr/bin/systemctl start paseo-oci.service, \
+  /usr/bin/systemctl is-active paseo-oci.service, \
+  /usr/bin/systemctl restart paseo-9router.service, \
+  /usr/bin/systemctl stop paseo-9router.service, \
+  /usr/bin/systemctl start paseo-9router.service, \
+  /usr/bin/systemctl is-active paseo-9router.service, \
+  /usr/bin/systemctl restart paseo-muse-meta.service, \
+  /usr/bin/systemctl stop paseo-muse-meta.service, \
+  /usr/bin/systemctl start paseo-muse-meta.service, \
+  /usr/bin/systemctl is-active paseo-muse-meta.service, \
+  /usr/bin/systemctl restart paseo-muse-opencode.service, \
+  /usr/bin/systemctl stop paseo-muse-opencode.service, \
+  /usr/bin/systemctl start paseo-muse-opencode.service, \
+  /usr/bin/systemctl is-active paseo-muse-opencode.service, \
+  /usr/bin/systemctl restart warp-svc.service, \
+  /usr/bin/systemctl stop warp-svc.service, \
+  /usr/bin/systemctl start warp-svc.service, \
+  /usr/bin/systemctl is-active warp-svc.service, \
+  /usr/bin/systemctl restart privoxy.service, \
+  /usr/bin/systemctl stop privoxy.service, \
+  /usr/bin/systemctl start privoxy.service, \
+  /usr/bin/systemctl is-active privoxy.service, \
+  /usr/bin/systemctl restart cloudflared-paseo-panel.service, \
+  /usr/bin/systemctl stop cloudflared-paseo-panel.service, \
+  /usr/bin/systemctl start cloudflared-paseo-panel.service, \
+  /usr/bin/systemctl is-active cloudflared-paseo-panel.service, \
+  /usr/bin/systemctl is-active paseo-meta-audit.timer, \
+  /usr/bin/systemctl is-enabled paseo-meta-audit.timer, \
+  /usr/bin/systemctl enable --now paseo-meta-audit.timer, \
+  /usr/bin/systemctl disable --now paseo-meta-audit.timer, \
+  /usr/bin/systemctl show paseo-meta-audit.timer -p NextElapseUSecRealtime -p LastTriggerUSec --value, \
+  /usr/bin/journalctl -u paseo-oci.service -n 100 --no-pager --output=short-iso, \
+  /usr/bin/journalctl -u paseo-9router.service -n 100 --no-pager --output=short-iso, \
+  /usr/bin/journalctl -u paseo-muse-meta.service -n 100 --no-pager --output=short-iso, \
+  /usr/bin/journalctl -u paseo-muse-opencode.service -n 100 --no-pager --output=short-iso, \
+  /usr/bin/journalctl -u warp-svc.service -n 100 --no-pager --output=short-iso, \
+  /usr/bin/journalctl -u privoxy.service -n 100 --no-pager --output=short-iso, \
+  /usr/bin/journalctl -u cloudflared-paseo-panel.service -n 100 --no-pager --output=short-iso, \
+  /usr/bin/journalctl -u paseo-panel.service -n 100 --no-pager --output=short-iso, \
+  /usr/bin/journalctl -u paseo-meta-audit.service -n 100 --no-pager --output=short-iso
+
+paseo ALL=(root) NOPASSWD: PASEO_PANEL_CTL

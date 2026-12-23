@@ -1,0 +1,10 @@
+.DS_Store
+__pycache__/
+*.pyc
+.cf-credentials*
+.cf-provision-out/
+*.env
+cf-access.json
+*.sqlite
+*.backup-*
+node_modules/

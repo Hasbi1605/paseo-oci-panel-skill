@@ -1,0 +1,30 @@
+{
+  "codex-9router": {
+    "extends": "codex",
+    "label": "Codex via 9Router",
+    "description": "Codex CLI routed through 9Router Codex account pool (round-robin Responses API).",
+    "command": [
+      "codex",
+      "-c",
+      "model_provider=\"9router\""
+    ],
+    "env": {
+      "OPENAI_BASE_URL": "http://127.0.0.1:20128/v1",
+      "OPENAI_API_KEY": "REPLACE_WITH_9ROUTER_API_KEY"
+    },
+    "models": [
+      {
+        "id": "cx/gpt-5.4",
+        "label": "GPT-5.4 (via 9Router cx pool)",
+        "description": "9Router Codex pool model.",
+        "isDefault": true,
+        "thinkingOptions": [
+          { "id": "low", "label": "low", "description": "Fast responses with lighter reasoning" },
+          { "id": "medium", "label": "medium", "description": "Balanced speed and reasoning depth" },
+          { "id": "high", "label": "high", "description": "Greater reasoning depth", "isDefault": true },
+          { "id": "xhigh", "label": "xhigh", "description": "Extra high reasoning depth" }
+        ]
+      }
+    ]
+  }
+}

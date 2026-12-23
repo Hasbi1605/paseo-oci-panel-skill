@@ -1,0 +1,12 @@
+# Add to ~/.codex-oci-router/config.toml (on OCI, using 127.0.0.1:20128)
+# OR to ~/.codex/config.toml (on MacBook, using 127.0.0.1:20130 via router9-cf-gateway)
+
+[model_providers.9router]
+name = "9Router"
+base_url = "http://127.0.0.1:20128/v1"
+wire_api = "responses"
+supports_websockets = false
+request_max_retries = 4
+stream_max_retries = 4
+stream_idle_timeout_ms = 300000
+env_key = "OPENAI_API_KEY"

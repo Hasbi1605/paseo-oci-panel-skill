@@ -1,0 +1,10 @@
+{
+  "team_domain": "your-team.cloudflareaccess.com",
+  "panel_host": "panel.example.com",
+  "router_host": "router.example.com",
+  "panel_aud": "REPLACE_WITH_64_HEX_PANEL_APP_AUD",
+  "router_aud": "REPLACE_WITH_64_HEX_ROUTER_APP_AUD",
+  "allowed_emails": [
+    "owner@example.com"
+  ]
+}

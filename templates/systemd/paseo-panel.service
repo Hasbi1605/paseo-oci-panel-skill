@@ -1,0 +1,21 @@
+[Unit]
+Description=Paseo OCI Private Control Panel (127.0.0.1:6780)
+After=network-online.target paseo-oci.service paseo-9router.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=paseo
+Group=paseo
+WorkingDirectory=/home/paseo/.local/share/paseo-panel
+Environment=HOME=/home/paseo
+Environment=PASEO_HOME=/home/paseo/.paseo
+Environment=PASEO_PANEL_HOME=/home/paseo
+Environment=PASEO_PANEL_WORKDIR=/home/paseo/src
+ExecStart=/usr/bin/python3 /home/paseo/.local/share/paseo-panel/server.py
+UMask=0077
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

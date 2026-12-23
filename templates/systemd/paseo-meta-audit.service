@@ -1,0 +1,13 @@
+[Unit]
+Description=Paseo Scheduled Meta Key Audit & Prune
+After=network-online.target warp-svc.service privoxy.service paseo-9router.service
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=paseo
+Group=paseo
+WorkingDirectory=/home/paseo/.local/share/paseo-panel
+Environment=HOME=/home/paseo
+ExecStart=/usr/bin/python3 /home/paseo/.local/share/paseo-panel/run_scheduled_meta_audit.py
+UMask=0077

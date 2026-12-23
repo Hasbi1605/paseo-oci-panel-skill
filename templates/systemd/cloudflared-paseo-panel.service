@@ -1,0 +1,15 @@
+[Unit]
+Description=Cloudflare Tunnel for Paseo OCI Control Panel & 9Router
+After=network-online.target paseo-panel.service paseo-9router.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+EnvironmentFile=/etc/cloudflared/paseo-panel.env
+ExecStart=/usr/bin/cloudflared tunnel --no-autoupdate run
+Restart=always
+RestartSec=5
+NoNewPrivileges=true
+
+[Install]
+WantedBy=multi-user.target

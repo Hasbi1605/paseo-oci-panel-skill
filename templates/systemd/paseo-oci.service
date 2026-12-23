@@ -1,0 +1,20 @@
+[Unit]
+Description=Paseo OCI daemon (SSH and encrypted relay)
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=simple
+User=paseo
+Group=paseo
+WorkingDirectory=/home/paseo
+Environment=HOME=/home/paseo
+Environment=PASEO_HOME=/home/paseo/.paseo
+Environment=PATH=/home/paseo/.local/bin:/usr/local/bin:/usr/bin:/bin
+ExecStart=/home/paseo/.local/bin/paseo daemon run
+UMask=0077
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target
